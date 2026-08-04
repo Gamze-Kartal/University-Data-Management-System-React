@@ -1,0 +1,47 @@
+.turkey-map-wrap {
+  position: relative;
+  width: 100%;
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.turkey-map-wrap svg.tr-map {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: hidden;
+}
+
+.turkey-map-wrap .map-floating-tip {
+  position: absolute;
+  background: #1e293b;
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  pointer-events: none;
+  display: none;
+  z-index: 50;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+}
+
+.turkey-map-wrap .map-error {
+  color: #64748b;
+  font-size: 0.88rem;
+  text-align: center;
+  padding: 40px 20px;
+  margin: 0;
+}
+
+.tr-map .map-province {
+  stroke: #ffffff;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  paint-order: stroke fill;
+  cursor: pointer;
+}

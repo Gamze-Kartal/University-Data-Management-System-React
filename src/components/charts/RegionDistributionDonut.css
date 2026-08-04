@@ -1,0 +1,40 @@
+.region-donut-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 280px;
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+
+.region-donut-wrap canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.region-donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+  padding: 18%;
+}
+
+.region-donut-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.25;
+  max-width: 9rem;
+}
+
+.region-donut-pct {
+  margin-top: 4px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #1e293b;
+  letter-spacing: -0.02em;
+}

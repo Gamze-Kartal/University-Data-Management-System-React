@@ -1,0 +1,123 @@
+/* MainLayout — kaynak dashboard.css portal ölçüleri */
+
+.portal.main-layout {
+  --sidebar-width: 260px;
+  --header-height: 72px;
+  --primary: #5e72e4;
+  --bg: #f8f9fe;
+  --surface: #ffffff;
+  --text: #525f7f;
+  --text-primary: #32325d;
+  --muted: #8898aa;
+  --line: #e9ecef;
+  --gray-500: #adb5bd;
+  --gray-700: #525f7f;
+  --sidebar-bg: #0f1b35;
+  --sidebar-text: #c8d6f0;
+  --sidebar-group: #7a8db3;
+  --sidebar-active: #1a2e55;
+  --sidebar-hover: #162444;
+  --sidebar-accent: #3d6af0;
+  --sidebar-border: #1e2e4a;
+  --radius: 0.375rem;
+  --radius-sm: 0.25rem;
+  --radius-lg: 0.5rem;
+  --shadow: 0 0 2rem 0 rgba(136, 152, 170, 0.15);
+  --navbar-shadow: 0 1px 6px rgba(17, 24, 39, 0.06);
+  --font: Helvetica, Arial, sans-serif;
+  --danger: #f5365c;
+  --avatar-gradient: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
+
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.main-layout__overlay {
+  display: none;
+}
+
+.main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.page-heading {
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  padding: 24px 32px 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.page-heading-text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.content {
+  padding: 24px 32px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  flex: 1;
+}
+
+@media (max-width: 992px) {
+  .page-heading,
+  .content {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+@media (max-width: 900px) {
+  .portal.main-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .main-layout__overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1150;
+    background-color: rgba(15, 27, 53, 0.45);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+  }
+
+  .main-layout__overlay--visible {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .page-heading,
+  .content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .page-heading {
+    padding-top: 16px;
+  }
+
+  .content {
+    padding-bottom: 24px;
+    gap: 16px;
+  }
+}

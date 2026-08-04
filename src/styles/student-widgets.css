@@ -1,0 +1,1778 @@
+/* ═══════════════════════════════════════════════════════════════
+   Ortak sayfa bileşenleri — ui_rules.md / dashboard.css token'ları
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  --bg-primary: var(--bg);
+  --bg-secondary: var(--surface);
+  --bg-card: var(--surface);
+  --bg-card-hover: var(--gray-100);
+  --border-color: var(--line);
+  --border-accent: color-mix(in srgb, var(--primary) 30%, transparent);
+  --text-main: var(--text-primary);
+  --text-muted: var(--muted);
+  --text-dim: var(--muted);
+  --accent-indigo: var(--primary);
+  --accent-indigo-light: var(--accent-indigo-light-base);
+  --accent-purple: var(--accent-purple-base);
+  --accent-emerald: var(--success);
+  --accent-amber: var(--warning);
+  --accent-rose: var(--danger);
+  --accent-cyan: var(--info);
+  /* NOT: --radius-* ve --shadow-* dashboard.css :root içinde tanımlıdır.
+     Burada `--radius-lg: var(--radius-lg, ...)` biçiminde yeniden
+     tanımlanmaları kendine referans (cycle) oluşturuyor ve token'ı
+     "invalid at computed-value time" yapıyordu; kaldırıldı. */
+  --font-family: var(--font);
+  --transition: all 0.15s ease;
+  --sidebar-width: 260px;
+  /* NOT: --header-height dashboard.css :root içinde tanımlıdır. */
+}
+
+html[data-theme="dark"] {
+  --bg-card-hover: rgba(94, 114, 228, 0.08);
+}
+
+/* Page header */
+.page-header-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+/* Sayfa adı navbarın altındaki .page-heading alanında gösterilir; buradaki
+   başlık yalnızca ilgili içerik bölümünün başlığıdır. */
+.page-title-block h1 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.page-title-block p {
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+/* Başlığı kaldırılmış, yalnızca aksiyon içeren üst şerit */
+.page-header-section--actions {
+  justify-content: flex-end;
+}
+
+.icon-title { color: var(--primary); }
+
+.year-select {
+  min-width: 120px;
+  align-self: center;
+}
+
+/* KPI */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.kpi-card {
+  background: var(--surface);
+  border: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 1.25rem 1.5rem;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.kpi-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+
+.kpi-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.kpi-title,
+.kpi-card .kpi-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.kpi-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius);
+  display: grid;
+  place-items: center;
+  font-size: 0.95rem;
+}
+
+/* NOT: .icon-* renk tonları ortak tasarım sistemi bloğunda tanımlıdır
+   (bu dosyanın sonu). */
+
+.kpi-card .kpi-value,
+.kpi-body .kpi-value {
+  font-size: 1.625rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.kpi-trend,
+.kpi-subtext {
+  margin-top: 8px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 300;
+}
+
+.trend-up { color: var(--success); }
+.trend-down { color: var(--danger); }
+.trend-neutral { color: var(--muted); }
+
+/* Section / chart cards */
+.section-card,
+.chart-card,
+.panel-card,
+.settings-card,
+.unit-report,
+.pub-detail-panel {
+  background: var(--surface);
+  border: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 1.25rem 1.5rem;
+}
+
+.section-card-header,
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.section-card-header h2,
+.chart-card h3,
+.chart-header h3,
+.panel-card h3,
+.settings-card h3 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.section-card-header p,
+.chart-card p,
+.chart-header p {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  font-weight: 300;
+  margin-top: 2px;
+}
+
+.charts-row {
+  display: grid;
+  gap: 16px;
+}
+
+.charts-row.grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.charts-row.grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.chart-wrap,
+.main-bar-container,
+.donut-container {
+  position: relative;
+  width: 100%;
+  min-height: 260px;
+}
+
+.chart-wrap { height: 280px; }
+.chart-wide,
+.chart-tall { height: 320px; }
+
+.donut-container {
+  height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.main-bar-container { height: 340px; }
+
+/* Type / summary cards row */
+.finans-type-row,
+.mezun-level-row,
+.etkinlik-type-row,
+.tuketim-type-row,
+.bagis-type-row,
+.otopark-type-row,
+.varlik-type-row,
+.varlik-summary-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.finans-type-card,
+.mezun-level-card,
+.etkinlik-type-card,
+.tuketim-type-card,
+.varlik-type-card,
+.varlik-mini-card {
+  background: var(--surface);
+  border: 0;
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 3px solid var(--fn-color, var(--mz-color, var(--et-color, var(--tk-color, var(--v-color, var(--primary))))));
+}
+
+.finans-type-head,
+.mezun-level-head,
+.etkinlik-type-head,
+.tuketim-type-head,
+.varlik-type-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.finans-type-ico,
+.mezun-level-ico,
+.etkinlik-type-ico,
+.tuketim-type-ico,
+.varlik-type-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.finans-type-title,
+.mezun-level-title,
+.etkinlik-type-title,
+.tuketim-type-title,
+.varlik-type-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.finans-type-sub,
+.mezun-level-sub,
+.etkinlik-type-sub,
+.tuketim-type-sub,
+.varlik-type-sub,
+.varlik-mini-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 2px;
+  font-weight: 300;
+}
+
+.finans-type-value,
+.mezun-level-value,
+.etkinlik-type-value,
+.tuketim-type-value,
+.varlik-type-value,
+.varlik-mini-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.finans-progress-track,
+.mezun-progress-track,
+.etkinlik-progress-track,
+.tuketim-progress-track,
+.varlik-progress-track {
+  height: 6px;
+  background: var(--gray-200, var(--line));
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.finans-progress-bar,
+.mezun-progress-bar,
+.etkinlik-progress-bar,
+.tuketim-progress-bar,
+.varlik-progress-bar {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.finans-charts-row,
+.mezun-charts-row,
+.etkinlik-charts-row,
+.varlik-charts-row,
+.bagis-charts-row,
+.otopark-charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .finans-charts-row,
+  .mezun-charts-row,
+  .etkinlik-charts-row,
+  .varlik-charts-row,
+  .bagis-charts-row,
+  .otopark-charts-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Forms */
+.form-control,
+input[type="text"],
+input[type="email"],
+input[type="number"],
+input[type="password"],
+input[type="search"],
+select,
+textarea {
+  background: var(--search-bg);
+  border: 1px solid var(--line);
+  color: var(--text-primary);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-size: 0.875rem;
+  outline: none;
+  box-sizing: border-box;
+}
+
+
+.form-control:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+.form-control-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.text-danger {
+  color: var(--danger);
+}
+
+.is-invalid,
+.form-control.is-invalid,
+input.is-invalid,
+select.is-invalid,
+textarea.is-invalid {
+  border-color: var(--danger) !important;
+}
+
+.is-invalid:focus,
+.form-control.is-invalid:focus,
+input.is-invalid:focus {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 25%, transparent);
+}
+
+.invalid-feedback {
+  display: none;
+  width: 100%;
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--danger);
+}
+
+.is-invalid ~ .invalid-feedback,
+.was-validated :invalid ~ .invalid-feedback,
+.field-group.is-invalid .invalid-feedback {
+  display: block;
+}
+
+.valid-feedback {
+  display: none;
+  width: 100%;
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--success);
+}
+
+.is-valid ~ .valid-feedback,
+.field-group.is-valid .valid-feedback {
+  display: block;
+}
+
+/* Buttons
+   NOT: Tüm buton görünümleri dosyanın sonundaki
+   "ORTAK TASARIM SİSTEMİ" bloğunda tek yerde tanımlıdır. */
+
+/* Filter panels */
+.finans-filter-panel,
+.etkinlik-filter-panel,
+.tuketim-filter-panel,
+.varlik-filter-panel,
+.bagis-filter-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 16px;
+  align-items: end;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  background: var(--gray-100);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+html[data-theme="dark"] .finans-filter-panel,
+html[data-theme="dark"] .etkinlik-filter-panel,
+html[data-theme="dark"] .tuketim-filter-panel,
+html[data-theme="dark"] .varlik-filter-panel,
+html[data-theme="dark"] .bagis-filter-panel {
+  background: var(--search-bg);
+}
+
+.finans-filter-panel .filter-field,
+.etkinlik-filter-panel .filter-field,
+.tuketim-filter-panel .filter-field,
+.varlik-filter-panel .filter-field,
+.bagis-filter-panel .filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 160px;
+}
+
+.finans-filter-panel .filter-field label,
+.etkinlik-filter-panel .filter-field label,
+.tuketim-filter-panel .filter-field label,
+.varlik-filter-panel .filter-field label,
+.bagis-filter-panel .filter-field label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.filter-actions { display: flex; gap: 8px; }
+
+/* ═══════════════════════════════════════════════════════════════
+   Tables — Kapalı Tarih Yönetimi referans UI
+   Koyu navy başlık, beyaz gövde, uppercase th, bold ilk sütun
+   ═══════════════════════════════════════════════════════════════ */
+
+.table-wrap,
+.unit-table-wrap,
+.data-table-wrap,
+.table-responsive,
+.finans-table-wrap,
+.mezun-table-wrap,
+.etkinlik-table-wrap,
+.tuketim-table-wrap,
+.varlik-table-wrap,
+.bagis-table-wrap,
+.burs-table-wrap,
+.otopark-table-wrap,
+.yurt-table-wrap,
+.yemekhane-table-wrap,
+.lojman-table-wrap,
+.project-table-wrap,
+.pub-table-wrap,
+.personnel-table-scroll {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 480px;
+  border-radius: 0.5rem;
+  border: 1px solid var(--table-row-border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+table.data-table,
+.unit-table,
+.unit-data-table,
+.settings-table,
+.roles-table,
+.finans-table,
+.mezun-table,
+.etkinlik-table,
+.tuketim-table,
+.varlik-table,
+.bagis-table,
+.burs-table,
+.otopark-table,
+.yurt-table,
+.yemekhane-table,
+.lojman-table,
+.project-table,
+.pub-table,
+.faculty-table,
+.fac-modal-table,
+.personnel-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+  background: var(--surface);
+}
+
+table.data-table thead,
+.unit-table thead,
+.unit-data-table thead,
+.settings-table thead,
+.roles-table thead,
+.finans-table thead,
+.mezun-table thead,
+.etkinlik-table thead,
+.tuketim-table thead,
+.varlik-table thead,
+.bagis-table thead,
+.burs-table thead,
+.otopark-table thead,
+.yurt-table thead,
+.yemekhane-table thead,
+.lojman-table thead,
+.project-table thead,
+.pub-table thead,
+.faculty-table thead,
+.fac-modal-table thead,
+.personnel-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+table.data-table th,
+.unit-table th,
+.unit-data-table th,
+.settings-table th,
+.roles-table th,
+.finans-table th,
+.mezun-table th,
+.etkinlik-table th,
+.tuketim-table th,
+.varlik-table th,
+.bagis-table th,
+.burs-table th,
+.otopark-table th,
+.yurt-table th,
+.yemekhane-table th,
+.lojman-table th,
+.project-table th,
+.pub-table th,
+.faculty-table th,
+.fac-modal-table th,
+.personnel-table th {
+  padding: 0.85rem 1rem;
+  text-align: left;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--table-header-color) !important;
+  background: var(--table-header-bg) !important;
+  border-bottom: 1px solid var(--table-row-border);
+  white-space: nowrap;
+}
+
+table.data-table td,
+.unit-table td,
+.unit-data-table td,
+.settings-table td,
+.roles-table td,
+.finans-table td,
+.mezun-table td,
+.etkinlik-table td,
+.tuketim-table td,
+.varlik-table td,
+.bagis-table td,
+.burs-table td,
+.otopark-table td,
+.yurt-table td,
+.yemekhane-table td,
+.lojman-table td,
+.project-table td,
+.pub-table td,
+.faculty-table td,
+.fac-modal-table td,
+.personnel-table td {
+  padding: var(--table-cell-padding, 1rem);
+  border-bottom: 1px solid var(--table-row-border);
+  color: var(--table-cell-color);
+  background: var(--surface);
+  vertical-align: middle;
+}
+
+table.data-table tbody tr:last-child td,
+.unit-table tbody tr:last-child td,
+.unit-data-table tbody tr:last-child td,
+.finans-table tbody tr:last-child td,
+.mezun-table tbody tr:last-child td,
+.etkinlik-table tbody tr:last-child td,
+.tuketim-table tbody tr:last-child td,
+.varlik-table tbody tr:last-child td,
+.bagis-table tbody tr:last-child td,
+.burs-table tbody tr:last-child td,
+.otopark-table tbody tr:last-child td,
+.yurt-table tbody tr:last-child td,
+.yemekhane-table tbody tr:last-child td,
+.lojman-table tbody tr:last-child td,
+.project-table tbody tr:last-child td,
+.pub-table tbody tr:last-child td,
+.faculty-table tbody tr:last-child td,
+.personnel-table tbody tr:last-child td {
+  border-bottom: 1px solid var(--table-row-border);
+}
+
+table.data-table tbody td:first-child,
+.unit-table tbody td:first-child,
+.unit-data-table tbody td:first-child,
+.finans-table tbody td:first-child,
+.mezun-table tbody td:first-child,
+.etkinlik-table tbody td:first-child,
+.tuketim-table tbody td:first-child,
+.varlik-table tbody td:first-child,
+.bagis-table tbody td:first-child,
+.burs-table tbody td:first-child,
+.otopark-table tbody td:first-child,
+.yurt-table tbody td:first-child,
+.yemekhane-table tbody td:first-child,
+.lojman-table tbody td:first-child,
+.project-table tbody td:first-child,
+.pub-table tbody td:first-child,
+.faculty-table tbody td:first-child,
+.personnel-table tbody td:first-child,
+table.data-table tbody td:first-child strong,
+.finans-table tbody td:first-child strong,
+.mezun-table tbody td:first-child strong,
+.etkinlik-table tbody td:first-child strong,
+.bagis-table tbody td:first-child strong,
+.burs-table tbody td:first-child strong,
+.varlik-table tbody td:first-child strong,
+.project-table tbody td:first-child strong {
+  color: var(--table-cell-strong);
+  font-weight: 700;
+}
+
+table.data-table tr:hover td,
+.unit-table tr:hover td,
+.unit-data-table tr:hover td,
+.finans-table tbody tr:hover td,
+.mezun-table tbody tr:hover td,
+.etkinlik-table tbody tr:hover td,
+.tuketim-table tbody tr:hover td,
+.varlik-table tbody tr:hover td,
+.bagis-table tbody tr:hover td,
+.burs-table tbody tr:hover td,
+.otopark-table tbody tr:hover td,
+.yurt-table tbody tr:hover td,
+.yemekhane-table tbody tr:hover td,
+.lojman-table tbody tr:hover td,
+.project-table tbody tr:hover td,
+.pub-table tbody tr:hover td,
+.faculty-table tbody tr:hover td,
+.personnel-table tbody tr:hover td {
+  background: var(--table-row-hover) !important;
+}
+
+.finans-table td.num,
+.mezun-table td.num,
+.etkinlik-table td.num,
+.tuketim-table td.num,
+.varlik-table td.num,
+.bagis-table td.num,
+.otopark-table td.num,
+.project-table td.num {
+  text-align: right;
+  font-weight: 600;
+  color: var(--table-cell-strong);
+}
+
+/* Status / badge chips inside tables */
+.finans-badge,
+.etkinlik-badge,
+.varlik-badge,
+.bagis-badge,
+.tur-badge,
+.kategori-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid var(--table-row-border);
+  background: #fff;
+}
+
+html[data-theme="dark"] .finans-badge,
+html[data-theme="dark"] .etkinlik-badge,
+html[data-theme="dark"] .varlik-badge,
+html[data-theme="dark"] .bagis-badge,
+html[data-theme="dark"] .tur-badge,
+html[data-theme="dark"] .kategori-badge {
+  background: transparent;
+}
+
+.finans-status,
+.varlik-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.finans-status.is-open,
+.varlik-status.is-maint {
+  background: rgba(251, 99, 64, 0.1);
+  color: var(--warning);
+  border: 1px solid rgba(251, 99, 64, 0.35);
+}
+
+.finans-status.is-done,
+.varlik-status.is-active {
+  background: rgba(45, 206, 137, 0.1);
+  color: var(--success);
+  border: 1px solid rgba(45, 206, 137, 0.35);
+}
+
+/* Settings / publications leftovers
+   NOT: .settings-container yerleşimi (sol menü + içerik ızgarası)
+   ayarlar-widgets.css içinde tanımlıdır; burada ezilmemelidir. */
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.theme-card {
+  border: 2px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  cursor: pointer;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.theme-card.active {
+  border-color: var(--primary);
+  background: var(--purple-soft);
+}
+
+.pub-type-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+}
+
+.pub-type-card {
+  background: var(--surface);
+  border: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.pub-type-card:hover,
+.pub-type-card.active {
+  box-shadow: var(--shadow-lg);
+  outline: 2px solid var(--primary);
+}
+
+.dashboard-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .charts-row.grid-2,
+  .charts-row.grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .kpi-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Universal table lock — Kapalı Tarih referans UI
+   Sayfa widget CSS'lerinden sonra yüklenir; içerik değişmez.
+   ═══════════════════════════════════════════════════════════════ */
+.content table thead th,
+.section-card table thead th,
+.card table thead th,
+.panel-card table thead th,
+.pub-table-card table thead th,
+.table-section table thead th,
+.burs-table thead th,
+.bagis-table thead th,
+.project-table thead th,
+.faculty-table thead th,
+.pub-table thead th,
+.personnel-table thead th,
+.roles-table thead th,
+.unit-data-table thead th,
+.yurt-table thead th,
+.yemekhane-table thead th,
+.lojman-table thead th,
+.otopark-table thead th,
+.il-top-table thead th,
+.bolge-region-table thead th,
+.prog-table thead th,
+.ulus-country-table thead th {
+  background: var(--table-header-bg) !important;
+  color: var(--table-header-color) !important;
+  border-bottom: none !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
+  font-size: 0.6875rem !important;
+}
+
+.content table tbody td,
+.section-card table tbody td,
+.card table tbody td,
+.panel-card table tbody td {
+  border-bottom: 1px solid var(--table-row-border);
+  color: var(--table-cell-color);
+}
+
+.content table tbody td:first-child,
+.section-card table tbody td:first-child,
+.card table tbody td:first-child {
+  color: var(--table-cell-strong);
+  font-weight: 700;
+}
+
+.content table tbody tr:hover td,
+.section-card table tbody tr:hover td,
+.card table tbody tr:hover td {
+  background: var(--table-row-hover) !important;
+}
+
+.burs-table thead,
+.burs-table thead tr,
+.bagis-table thead,
+.project-table thead,
+.faculty-table thead,
+.pub-table thead,
+.personnel-table thead,
+.yurt-table thead,
+.yemekhane-table thead,
+.lojman-table thead,
+.otopark-table thead {
+  background: var(--table-header-bg) !important;
+}
+
+/* Prog tablo alt başlık satırı */
+.prog-table thead tr.sub-head th {
+  background: var(--table-header-bg) !important;
+  color: var(--table-header-color) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Sayısal sütun başlıkları hücrelerle aynı hizada */
+.finans-table thead th.num,
+.mezun-table thead th.num,
+.etkinlik-table thead th.num,
+.tuketim-table thead th.num,
+.varlik-table thead th.num,
+.bagis-table thead th.num,
+.otopark-table thead th.num,
+.project-table thead th.num {
+  text-align: right !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ORTAK TASARIM SİSTEMİ — ui_rules.md (Argon / Soft UI)
+   Bu blok tüm sayfalarda en son yüklenir ve buton / tablo / kart /
+   badge / input bileşenlerinin tek kaynağıdır. Sayfaya özel CSS
+   dosyalarındaki tekrarlar buradan ezilir.
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  --primary-hover: #3d6af0;
+
+  --ds-radius: 8px;
+  --ds-radius-pill: 999px;
+
+  --ds-btn-height: 38px;
+  --ds-btn-padding-x: 1rem;
+  --ds-btn-font-size: 0.8125rem;
+  --ds-btn-gap: 8px;
+  --ds-transition: 0.2s ease;
+
+  --ds-shadow: 0 0 2rem rgba(136, 152, 170, 0.15);
+  --ds-shadow-sm: 0 0 0.5rem rgba(136, 152, 170, 0.075);
+
+  --ds-head-height: 48px;
+  --ds-row-height: 56px;
+  --ds-cell-x: 1rem;
+
+  --ds-card-pad-x: 1.5rem;
+  --ds-card-pad-y: 1.25rem;
+  --ds-gap: 24px;
+
+  --ds-btn-face: var(--secondary);
+  --ds-btn-face-hover: var(--gray-100);
+  --ds-btn-border: var(--gray-300);
+  --ds-btn-text: var(--gray-700);
+}
+
+html[data-theme="dark"] {
+  --ds-shadow: 0 0 2rem rgba(0, 0, 0, 0.35);
+  --ds-shadow-sm: 0 0 0.5rem rgba(0, 0, 0, 0.25);
+  --ds-btn-face: var(--surface);
+  --ds-btn-face-hover: var(--surface2);
+  --ds-btn-border: var(--line);
+  --ds-btn-text: var(--text);
+}
+
+/* ── 1. Butonlar — tek ölçü, tek dil ───────────────────────────── */
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+.btn-success,
+.btn-warning,
+.btn-info,
+.btn-neutral,
+.export-btn,
+.idari-excel-btn,
+.filter-apply-btn,
+.filter-clear-btn,
+.detail-btn,
+.btn-view-project,
+.btn-unit-view,
+.btn-view-profile,
+.pub-view-btn,
+.pub-back-btn,
+.btn-action-small,
+.unit-filter-btn,
+.filter-btn,
+.map-filter-btn,
+.level-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-btn-gap);
+  min-height: var(--ds-btn-height);
+  padding: 0 var(--ds-btn-padding-x);
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius);
+  font-family: inherit;
+  font-size: var(--ds-btn-font-size);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color var(--ds-transition), border-color var(--ds-transition),
+    color var(--ds-transition), box-shadow var(--ds-transition);
+}
+
+.btn i,
+.btn-primary i,
+.btn-secondary i,
+.btn-danger i,
+.export-btn i,
+.filter-apply-btn i,
+.filter-clear-btn i,
+.detail-btn i,
+.btn-view-project i,
+.pub-view-btn i,
+.btn-action-small i {
+  font-size: 0.875em;
+  line-height: 1;
+}
+
+/* Klavye odağında koyu tarayıcı halkası yerine palet halkası */
+.btn:focus,
+.btn-primary:focus,
+.btn-secondary:focus,
+.btn-danger:focus,
+.export-btn:focus,
+.filter-apply-btn:focus,
+.filter-clear-btn:focus,
+.detail-btn:focus,
+.btn-view-project:focus,
+.btn-unit-view:focus,
+.btn-view-profile:focus,
+.pub-view-btn:focus,
+.pub-back-btn:focus,
+.btn-action-small:focus,
+.unit-filter-btn:focus,
+.filter-btn:focus,
+.map-filter-btn:focus,
+.level-filter-btn:focus {
+  outline: none;
+}
+
+.btn:focus-visible,
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
+.btn-danger:focus-visible,
+.export-btn:focus-visible,
+.filter-apply-btn:focus-visible,
+.filter-clear-btn:focus-visible,
+.detail-btn:focus-visible,
+.btn-view-project:focus-visible,
+.btn-unit-view:focus-visible,
+.btn-view-profile:focus-visible,
+.pub-view-btn:focus-visible,
+.pub-back-btn:focus-visible,
+.btn-action-small:focus-visible,
+.unit-filter-btn:focus-visible,
+.filter-btn:focus-visible,
+.map-filter-btn:focus-visible,
+.level-filter-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Primary */
+.btn-primary,
+.filter-apply-btn {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--white);
+  box-shadow: var(--ds-shadow);
+}
+
+.btn-primary:hover,
+.filter-apply-btn:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: var(--white);
+  filter: none;
+}
+
+/* Secondary / neutral */
+.btn-secondary,
+.btn-neutral,
+.export-btn,
+.idari-excel-btn,
+.filter-clear-btn,
+.detail-btn,
+.btn-view-project,
+.btn-unit-view,
+.btn-view-profile,
+.pub-view-btn,
+.pub-back-btn,
+.btn-action-small {
+  background: var(--ds-btn-face);
+  border-color: var(--ds-btn-border);
+  color: var(--ds-btn-text);
+  box-shadow: var(--ds-shadow-sm);
+}
+
+.btn-secondary:hover,
+.btn-neutral:hover,
+.export-btn:hover,
+.idari-excel-btn:hover,
+.filter-clear-btn:hover,
+.detail-btn:hover,
+.btn-view-project:hover,
+.btn-unit-view:hover,
+.btn-view-profile:hover,
+.pub-view-btn:hover,
+.pub-back-btn:hover,
+.btn-action-small:hover {
+  background: var(--ds-btn-face-hover);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Durum butonları */
+.btn-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--white);
+  box-shadow: var(--ds-shadow);
+}
+
+.btn-success {
+  background: var(--success);
+  border-color: var(--success);
+  color: var(--white);
+  box-shadow: var(--ds-shadow);
+}
+
+.btn-warning {
+  background: var(--warning);
+  border-color: var(--warning);
+  color: var(--white);
+  box-shadow: var(--ds-shadow);
+}
+
+.btn-info {
+  background: var(--info);
+  border-color: var(--info);
+  color: var(--white);
+  box-shadow: var(--ds-shadow);
+}
+
+.btn-danger:hover {
+  background: color-mix(in srgb, var(--danger) 86%, #000);
+  border-color: color-mix(in srgb, var(--danger) 86%, #000);
+  color: var(--white);
+}
+
+.btn-success:hover {
+  background: color-mix(in srgb, var(--success) 86%, #000);
+  border-color: color-mix(in srgb, var(--success) 86%, #000);
+  color: var(--white);
+}
+
+.btn-warning:hover {
+  background: color-mix(in srgb, var(--warning) 86%, #000);
+  border-color: color-mix(in srgb, var(--warning) 86%, #000);
+  color: var(--white);
+}
+
+.btn-info:hover {
+  background: color-mix(in srgb, var(--info) 86%, #000);
+  border-color: color-mix(in srgb, var(--info) 86%, #000);
+  color: var(--white);
+}
+
+.btn:disabled,
+.btn-primary:disabled,
+.btn-secondary:disabled,
+.export-btn:disabled,
+.filter-apply-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Segment / filtre butonları — pasif yüz, aktif primary */
+.unit-filter-btn,
+.filter-btn,
+.map-filter-btn,
+.level-filter-btn {
+  background: var(--ds-btn-face);
+  border-color: var(--ds-btn-border);
+  color: var(--ds-btn-text);
+  box-shadow: var(--ds-shadow-sm);
+}
+
+.unit-filter-btn:hover,
+.filter-btn:hover,
+.map-filter-btn:hover,
+.level-filter-btn:hover {
+  background: var(--ds-btn-face-hover);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.unit-filter-btn.active,
+.filter-btn.active,
+.map-filter-btn.is-active,
+.level-filter-btn.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--white);
+  box-shadow: var(--ds-shadow);
+}
+
+.unit-filter-btn.active:hover,
+.filter-btn.active:hover,
+.map-filter-btn.is-active:hover,
+.level-filter-btn.is-active:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: var(--white);
+}
+
+/* Filtre paneli: alanlar esner, butonlar doğal genişlikte kalır */
+.interactive-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 16px;
+}
+
+.interactive-filter > .filter-field {
+  flex: 1 1 200px;
+  min-width: 160px;
+}
+
+.interactive-filter > .filter-apply-btn,
+.interactive-filter > .filter-clear-btn,
+.interactive-filter > .filter-actions,
+.filter-actions > .filter-apply-btn,
+.filter-actions > .filter-clear-btn {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 110px;
+}
+
+/* ── 2. Öğrenim düzeyi sekmeleri — eşit genişlikte pill ────────── */
+.level-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.level-filter-bar .level-filter-btn {
+  flex: 0 1 170px;
+  min-width: 140px;
+  min-height: 42px;
+  border-radius: var(--ds-radius);
+  text-align: center;
+}
+
+/* ── 3. Tablolar — ortak ölçü, hizalama ve taşma davranışı ─────── */
+.burs-table,
+.bagis-table,
+.project-table,
+.faculty-table,
+.pub-table,
+.personnel-table,
+.roles-table,
+.unit-data-table,
+.yurt-table,
+.yemekhane-table,
+.lojman-table,
+.otopark-table,
+.finans-table,
+.etkinlik-table,
+.tuketim-table,
+.varlik-table,
+.mezun-table,
+.il-top-table,
+.bolge-region-table,
+.ulus-country-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+
+.burs-table thead th,
+.bagis-table thead th,
+.project-table thead th,
+.faculty-table thead th,
+.pub-table thead th,
+.personnel-table thead th,
+.roles-table thead th,
+.unit-data-table thead th,
+.yurt-table thead th,
+.yemekhane-table thead th,
+.lojman-table thead th,
+.otopark-table thead th,
+.finans-table thead th,
+.etkinlik-table thead th,
+.tuketim-table thead th,
+.varlik-table thead th,
+.mezun-table thead th,
+.il-top-table thead th,
+.bolge-region-table thead th,
+.ulus-country-table thead th {
+  height: var(--ds-head-height);
+  padding: 0 var(--ds-cell-x) !important;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.burs-table tbody td,
+.bagis-table tbody td,
+.project-table tbody td,
+.faculty-table tbody td,
+.pub-table tbody td,
+.personnel-table tbody td,
+.roles-table tbody td,
+.unit-data-table tbody td,
+.yurt-table tbody td,
+.yemekhane-table tbody td,
+.lojman-table tbody td,
+.otopark-table tbody td,
+.finans-table tbody td,
+.etkinlik-table tbody td,
+.tuketim-table tbody td,
+.varlik-table tbody td,
+.mezun-table tbody td,
+.il-top-table tbody td,
+.bolge-region-table tbody td,
+.ulus-country-table tbody td {
+  height: var(--ds-row-height);
+  padding: 0.5rem var(--ds-cell-x);
+  vertical-align: middle;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Sayısal kolonlar sağda, metin kolonları solda */
+.burs-table .num,
+.bagis-table .num,
+.project-table .num,
+.faculty-table .num,
+.personnel-table .num,
+.roles-table .num,
+.unit-data-table .num,
+.yurt-table .num,
+.yemekhane-table .num,
+.lojman-table .num,
+.otopark-table .num,
+.finans-table .num,
+.etkinlik-table .num,
+.tuketim-table .num,
+.varlik-table .num,
+.mezun-table .num,
+.ulus-country-table .num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* col-* sınıflı sayısal kolonlarda başlık da sağa hizalanır */
+.yurt-table thead th.col-kapasite,
+.yurt-table thead th.col-dolu,
+.yurt-table thead th.col-bos,
+.lojman-table thead th.col-kapasite,
+.lojman-table thead th.col-dolu,
+.lojman-table thead th.col-bos,
+.burs-table thead th.col-ogrenci,
+.burs-table thead th.col-toplam {
+  text-align: right !important;
+}
+
+.burs-table thead th.col-action,
+.project-table thead th.col-action {
+  text-align: center !important;
+}
+
+/* Başlık ve hücrelerin birlikte kaydığı tablolar (JS ile üretilen
+   hücrelerde .num sınıfı yok — kolon sırası üzerinden hizalanır) */
+.faculty-table thead th:nth-child(n + 2):nth-child(-n + 7),
+.faculty-table tbody td:nth-child(n + 2):nth-child(-n + 7),
+.pub-table thead th:nth-child(n + 2):nth-child(-n + 7),
+.pub-table tbody td:nth-child(n + 2):nth-child(-n + 7) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.faculty-table thead th:last-child,
+.faculty-table tbody td:last-child,
+.pub-table thead th:last-child,
+.pub-table tbody td:last-child {
+  text-align: center;
+}
+
+/* Tablo sarmalayıcıları — yatay taşma kartın içinde kalır */
+.table-responsive,
+.burs-table-wrap,
+.bagis-table-wrap,
+.project-table-wrap,
+.pub-table-wrap,
+.yurt-table-wrap,
+.yemekhane-table-wrap,
+.lojman-table-wrap,
+.otopark-table-wrap,
+.finans-table-wrap,
+.etkinlik-table-wrap,
+.tuketim-table-wrap,
+.varlik-table-wrap,
+.mezun-table-wrap,
+.prog-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Sınıf/bölüm tabloları: satır ve başlık yüksekliği eşit */
+.prog-table tbody td,
+.prog-table tfoot td {
+  height: 44px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.prog-table tbody td:first-child,
+.prog-table tfoot td:first-child {
+  text-align: left;
+}
+
+.prog-table tbody td:not(:first-child),
+.prog-table tfoot td:not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Alt başlık (E/K/T) hücrelerle aynı hizada */
+.prog-table thead tr.sub-head th {
+  text-align: right !important;
+}
+
+.prog-table thead tr.sub-head th.prog-name-col {
+  text-align: left !important;
+}
+
+/* ── 4. Tablo kartı: başlık, araç çubuğu ve tablo aynı hizada ──── */
+.burs-table-card,
+.bagis-table-card,
+.project-table-card,
+.pub-table-card,
+.yurt-table-card,
+.yemekhane-table-card,
+.lojman-table-card,
+.otopark-table-card,
+.finans-table-card,
+.etkinlik-table-card,
+.tuketim-table-card,
+.varlik-table-card,
+.mezun-table-card,
+.section-card,
+.panel-card,
+.table-section {
+  padding: var(--ds-card-pad-y) var(--ds-card-pad-x);
+  border-radius: var(--ds-radius);
+}
+
+/* Excel / dışa aktar butonu başlıkla aynı satırda ve tablo ile hizalı */
+.section-head,
+.table-section-head,
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+/* ── 5. Kartlar — ortak yüzey, radius ve gölge ─────────────────── */
+.card,
+.kpi,
+.kpi-card,
+.section-card,
+.panel-card,
+.chart-card,
+.pub-table-card,
+.prog-table-wrap,
+.prog-donut-card,
+.table-section {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--ds-radius);
+  box-shadow: var(--ds-shadow-sm);
+}
+
+/* ── 6. Badge — tek biçim, palet renkleri ──────────────────────── */
+.badge-role,
+.kategori-badge,
+.kampus-badge,
+.tip-badge,
+.tur-badge,
+.title-badge,
+.varlik-badge,
+.etkinlik-badge,
+.finans-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: var(--ds-radius-pill);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.badge-role {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--primary-border);
+}
+
+/* Renk tonu yardımcıları — hepsi paletten beslenir, sayfa CSS'lerindeki
+   eski indigo/emerald/rose tonlarının yerini alır */
+.icon-indigo,
+.icon-purple,
+.icon-bg-blue,
+.icon-bg-purple,
+.cat-ico-yurt,
+.badge-yurt,
+.badge-prof,
+.badge-assoc {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.icon-emerald,
+.icon-bg-emerald,
+.cat-ico-nakdi,
+.badge-nakdi,
+.badge-res,
+.status-active {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.icon-amber,
+.icon-bg-amber,
+.cat-ico-yemek,
+.badge-yemek {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.icon-cyan,
+.badge-dr {
+  background: var(--info-soft);
+  color: var(--info);
+}
+
+.icon-rose,
+.status-passive {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* ── 7. Form alanları — tek biçim ──────────────────────────────── */
+.form-control,
+.filter-field input,
+.filter-field select,
+select.form-control,
+input.form-control {
+  min-height: var(--ds-btn-height);
+  border-radius: var(--ds-radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  padding: 0 0.75rem;
+  transition: border-color var(--ds-transition), box-shadow var(--ds-transition);
+}
+
+textarea.form-control {
+  padding: 0.625rem 0.75rem;
+  min-height: auto;
+}
+
+.form-control:focus,
+.filter-field input:focus,
+.filter-field select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+/* ── 8. Anahtar (switch) — açık primary, kapalı gray-300 ───────── */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.switch .slider {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  background: var(--gray-300);
+  border-radius: var(--ds-radius-pill);
+  transition: background-color var(--ds-transition);
+}
+
+.switch .slider::before {
+  content: "";
+  position: absolute;
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background: var(--white);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform var(--ds-transition);
+}
+
+.switch input:checked + .slider {
+  background: var(--primary);
+}
+
+.switch input:checked + .slider::before {
+  transform: translateX(22px);
+}
+
+.switch input:focus-visible + .slider {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ── Detay modallerindeki bilgi kutuları ──
+   Sayfa CSS'lerindeki kopyaların yerine tek tanım. */
+.detail-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 16px;
+}
+
+.detail-box .label,
+.detail-box > label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.detail-box .value,
+.detail-box > span {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+/* Vurgulu kutu — tutar gibi tek bir öne çıkan değer için */
+.detail-box--accent {
+  background: var(--primary-soft);
+  border-color: color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+.detail-box--accent .value {
+  font-size: 1.375rem;
+  color: var(--primary);
+}
+
+/* Serbest metin (açıklama) kutusu */
+.detail-box--text .value {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--text-primary);
+  line-height: 1.6;
+}
+
+.detail-box--full {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --ds-cell-x: 0.75rem;
+    --ds-card-pad-x: 1rem;
+  }
+
+  .level-filter-bar .level-filter-btn {
+    flex: 1 1 auto;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   YETKİSİZ ERİŞİM UYARISI (access-control.js)
+   ═══════════════════════════════════════════════════════════════ */
+
+.access-denied {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--bg);
+}
+
+.access-denied-card {
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 36px 32px;
+}
+
+.access-denied-ico {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 18px;
+  border-radius: var(--radius-md);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  background: var(--danger-soft, color-mix(in srgb, var(--danger) 12%, transparent));
+  color: var(--danger);
+}
+
+.access-denied-card h1 {
+  margin: 0 0 8px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.access-denied-card p {
+  margin: 0 0 20px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+/* Raporlama yetkisi olmadığında dışa aktarma kontrolleri tamamen gizlenir */
+[data-report-blocked="true"] {
+  display: none !important;
+}

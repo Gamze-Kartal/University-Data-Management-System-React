@@ -1,0 +1,540 @@
+{
+  "total": 2382,
+  "updatedAt": "2025-2026",
+  "scale": [
+    "#EEF2FF",
+    "#D6E4FF",
+    "#93C5FD",
+    "#6366F1",
+    "#4338CA"
+  ],
+  "emptyColor": "#EEF2F7",
+  "hostCountry": {
+    "iso2": "TR",
+    "isoNum": "792",
+    "name": "Türkiye",
+    "flag": "🇹🇷",
+    "role": "host",
+    "note": "Uluslararası öğrencilerin eğitim aldığı ülke"
+  },
+  "countries": [
+    {
+      "iso2": "AZ",
+      "isoNum": "031",
+      "name": "Azerbaycan",
+      "flag": "🇦🇿",
+      "count": 286
+    },
+    {
+      "iso2": "SY",
+      "isoNum": "760",
+      "name": "Suriye",
+      "flag": "🇸🇾",
+      "count": 248
+    },
+    {
+      "iso2": "TM",
+      "isoNum": "795",
+      "name": "Türkmenistan",
+      "flag": "🇹🇲",
+      "count": 192
+    },
+    {
+      "iso2": "IQ",
+      "isoNum": "368",
+      "name": "Irak",
+      "flag": "🇮🇶",
+      "count": 168
+    },
+    {
+      "iso2": "IR",
+      "isoNum": "364",
+      "name": "İran",
+      "flag": "🇮🇷",
+      "count": 142
+    },
+    {
+      "iso2": "AF",
+      "isoNum": "004",
+      "name": "Afganistan",
+      "flag": "🇦🇫",
+      "count": 128
+    },
+    {
+      "iso2": "SO",
+      "isoNum": "706",
+      "name": "Somali",
+      "flag": "🇸🇴",
+      "count": 96
+    },
+    {
+      "iso2": "DE",
+      "isoNum": "276",
+      "name": "Almanya",
+      "flag": "🇩🇪",
+      "count": 88
+    },
+    {
+      "iso2": "KZ",
+      "isoNum": "398",
+      "name": "Kazakistan",
+      "flag": "🇰🇿",
+      "count": 82
+    },
+    {
+      "iso2": "UZ",
+      "isoNum": "860",
+      "name": "Özbekistan",
+      "flag": "🇺🇿",
+      "count": 74
+    },
+    {
+      "iso2": "PS",
+      "isoNum": "275",
+      "name": "Filistin",
+      "flag": "🇵🇸",
+      "count": 68
+    },
+    {
+      "iso2": "JO",
+      "isoNum": "400",
+      "name": "Ürdün",
+      "flag": "🇯🇴",
+      "count": 54
+    },
+    {
+      "iso2": "LY",
+      "isoNum": "434",
+      "name": "Libya",
+      "flag": "🇱🇾",
+      "count": 48
+    },
+    {
+      "iso2": "EG",
+      "isoNum": "818",
+      "name": "Mısır",
+      "flag": "🇪🇬",
+      "count": 46
+    },
+    {
+      "iso2": "PK",
+      "isoNum": "586",
+      "name": "Pakistan",
+      "flag": "🇵🇰",
+      "count": 44
+    },
+    {
+      "iso2": "YE",
+      "isoNum": "887",
+      "name": "Yemen",
+      "flag": "🇾🇪",
+      "count": 42
+    },
+    {
+      "iso2": "NG",
+      "isoNum": "566",
+      "name": "Nijerya",
+      "flag": "🇳🇬",
+      "count": 38
+    },
+    {
+      "iso2": "RU",
+      "isoNum": "643",
+      "name": "Rusya",
+      "flag": "🇷🇺",
+      "count": 36
+    },
+    {
+      "iso2": "CN",
+      "isoNum": "156",
+      "name": "Çin",
+      "flag": "🇨🇳",
+      "count": 34
+    },
+    {
+      "iso2": "GE",
+      "isoNum": "268",
+      "name": "Gürcistan",
+      "flag": "🇬🇪",
+      "count": 32
+    },
+    {
+      "iso2": "KG",
+      "isoNum": "417",
+      "name": "Kırgızistan",
+      "flag": "🇰🇬",
+      "count": 30
+    },
+    {
+      "iso2": "TJ",
+      "isoNum": "762",
+      "name": "Tacikistan",
+      "flag": "🇹🇯",
+      "count": 28
+    },
+    {
+      "iso2": "LB",
+      "isoNum": "422",
+      "name": "Lübnan",
+      "flag": "🇱🇧",
+      "count": 26
+    },
+    {
+      "iso2": "MA",
+      "isoNum": "504",
+      "name": "Fas",
+      "flag": "🇲🇦",
+      "count": 24
+    },
+    {
+      "iso2": "ID",
+      "isoNum": "360",
+      "name": "Endonezya",
+      "flag": "🇮🇩",
+      "count": 22
+    },
+    {
+      "iso2": "BD",
+      "isoNum": "050",
+      "name": "Bangladeş",
+      "flag": "🇧🇩",
+      "count": 20
+    },
+    {
+      "iso2": "SA",
+      "isoNum": "682",
+      "name": "Suudi Arabistan",
+      "flag": "🇸🇦",
+      "count": 18
+    },
+    {
+      "iso2": "AL",
+      "isoNum": "008",
+      "name": "Arnavutluk",
+      "flag": "🇦🇱",
+      "count": 16
+    },
+    {
+      "iso2": "BA",
+      "isoNum": "070",
+      "name": "Bosna Hersek",
+      "flag": "🇧🇦",
+      "count": 16
+    },
+    {
+      "iso2": "UA",
+      "isoNum": "804",
+      "name": "Ukrayna",
+      "flag": "🇺🇦",
+      "count": 14
+    },
+    {
+      "iso2": "FR",
+      "isoNum": "250",
+      "name": "Fransa",
+      "flag": "🇫🇷",
+      "count": 14
+    },
+    {
+      "iso2": "IT",
+      "isoNum": "380",
+      "name": "İtalya",
+      "flag": "🇮🇹",
+      "count": 12
+    },
+    {
+      "iso2": "GB",
+      "isoNum": "826",
+      "name": "Birleşik Krallık",
+      "flag": "🇬🇧",
+      "count": 12
+    },
+    {
+      "iso2": "US",
+      "isoNum": "840",
+      "name": "ABD",
+      "flag": "🇺🇸",
+      "count": 12
+    },
+    {
+      "iso2": "NL",
+      "isoNum": "528",
+      "name": "Hollanda",
+      "flag": "🇳🇱",
+      "count": 10
+    },
+    {
+      "iso2": "BG",
+      "isoNum": "100",
+      "name": "Bulgaristan",
+      "flag": "🇧🇬",
+      "count": 10
+    },
+    {
+      "iso2": "RO",
+      "isoNum": "642",
+      "name": "Romanya",
+      "flag": "🇷🇴",
+      "count": 10
+    },
+    {
+      "iso2": "MK",
+      "isoNum": "807",
+      "name": "Kuzey Makedonya",
+      "flag": "🇲🇰",
+      "count": 8
+    },
+    {
+      "iso2": "XK",
+      "isoNum": "983",
+      "name": "Kosova",
+      "flag": "🇽🇰",
+      "count": 8
+    },
+    {
+      "iso2": "TN",
+      "isoNum": "788",
+      "name": "Tunus",
+      "flag": "🇹🇳",
+      "count": 8
+    },
+    {
+      "iso2": "DZ",
+      "isoNum": "012",
+      "name": "Cezayir",
+      "flag": "🇩🇿",
+      "count": 8
+    },
+    {
+      "iso2": "SD",
+      "isoNum": "729",
+      "name": "Sudan",
+      "flag": "🇸🇩",
+      "count": 8
+    },
+    {
+      "iso2": "ET",
+      "isoNum": "231",
+      "name": "Etiyopya",
+      "flag": "🇪🇹",
+      "count": 6
+    },
+    {
+      "iso2": "KE",
+      "isoNum": "404",
+      "name": "Kenya",
+      "flag": "🇰🇪",
+      "count": 6
+    },
+    {
+      "iso2": "GH",
+      "isoNum": "288",
+      "name": "Gana",
+      "flag": "🇬🇭",
+      "count": 6
+    },
+    {
+      "iso2": "CM",
+      "isoNum": "120",
+      "name": "Kamerun",
+      "flag": "🇨🇲",
+      "count": 6
+    },
+    {
+      "iso2": "SN",
+      "isoNum": "686",
+      "name": "Senegal",
+      "flag": "🇸🇳",
+      "count": 6
+    },
+    {
+      "iso2": "IN",
+      "isoNum": "356",
+      "name": "Hindistan",
+      "flag": "🇮🇳",
+      "count": 6
+    },
+    {
+      "iso2": "JP",
+      "isoNum": "392",
+      "name": "Japonya",
+      "flag": "🇯🇵",
+      "count": 4
+    },
+    {
+      "iso2": "KR",
+      "isoNum": "410",
+      "name": "Güney Kore",
+      "flag": "🇰🇷",
+      "count": 4
+    },
+    {
+      "iso2": "MY",
+      "isoNum": "458",
+      "name": "Malezya",
+      "flag": "🇲🇾",
+      "count": 4
+    },
+    {
+      "iso2": "TH",
+      "isoNum": "764",
+      "name": "Tayland",
+      "flag": "🇹🇭",
+      "count": 4
+    },
+    {
+      "iso2": "VN",
+      "isoNum": "704",
+      "name": "Vietnam",
+      "flag": "🇻🇳",
+      "count": 4
+    },
+    {
+      "iso2": "PH",
+      "isoNum": "608",
+      "name": "Filipinler",
+      "flag": "🇵🇭",
+      "count": 4
+    },
+    {
+      "iso2": "BR",
+      "isoNum": "076",
+      "name": "Brezilya",
+      "flag": "🇧🇷",
+      "count": 4
+    },
+    {
+      "iso2": "AR",
+      "isoNum": "032",
+      "name": "Arjantin",
+      "flag": "🇦🇷",
+      "count": 2
+    },
+    {
+      "iso2": "MX",
+      "isoNum": "484",
+      "name": "Meksika",
+      "flag": "🇲🇽",
+      "count": 2
+    },
+    {
+      "iso2": "CA",
+      "isoNum": "124",
+      "name": "Kanada",
+      "flag": "🇨🇦",
+      "count": 2
+    },
+    {
+      "iso2": "AU",
+      "isoNum": "036",
+      "name": "Avustralya",
+      "flag": "🇦🇺",
+      "count": 2
+    },
+    {
+      "iso2": "NZ",
+      "isoNum": "554",
+      "name": "Yeni Zelanda",
+      "flag": "🇳🇿",
+      "count": 2
+    },
+    {
+      "iso2": "ES",
+      "isoNum": "724",
+      "name": "İspanya",
+      "flag": "🇪🇸",
+      "count": 2
+    },
+    {
+      "iso2": "PT",
+      "isoNum": "620",
+      "name": "Portekiz",
+      "flag": "🇵🇹",
+      "count": 2
+    },
+    {
+      "iso2": "SE",
+      "isoNum": "752",
+      "name": "İsveç",
+      "flag": "🇸🇪",
+      "count": 2
+    },
+    {
+      "iso2": "NO",
+      "isoNum": "578",
+      "name": "Norveç",
+      "flag": "🇳🇴",
+      "count": 2
+    },
+    {
+      "iso2": "DK",
+      "isoNum": "208",
+      "name": "Danimarka",
+      "flag": "🇩🇰",
+      "count": 2
+    },
+    {
+      "iso2": "FI",
+      "isoNum": "246",
+      "name": "Finlandiya",
+      "flag": "🇫🇮",
+      "count": 2
+    },
+    {
+      "iso2": "PL",
+      "isoNum": "616",
+      "name": "Polonya",
+      "flag": "🇵🇱",
+      "count": 2
+    },
+    {
+      "iso2": "CZ",
+      "isoNum": "203",
+      "name": "Çekya",
+      "flag": "🇨🇿",
+      "count": 2
+    },
+    {
+      "iso2": "HU",
+      "isoNum": "348",
+      "name": "Macaristan",
+      "flag": "🇭🇺",
+      "count": 2
+    },
+    {
+      "iso2": "AT",
+      "isoNum": "040",
+      "name": "Avusturya",
+      "flag": "🇦🇹",
+      "count": 2
+    },
+    {
+      "iso2": "CH",
+      "isoNum": "756",
+      "name": "İsviçre",
+      "flag": "🇨🇭",
+      "count": 2
+    },
+    {
+      "iso2": "BE",
+      "isoNum": "056",
+      "name": "Belçika",
+      "flag": "🇧🇪",
+      "count": 2
+    },
+    {
+      "iso2": "GR",
+      "isoNum": "300",
+      "name": "Yunanistan",
+      "flag": "🇬🇷",
+      "count": 2
+    },
+    {
+      "iso2": "KW",
+      "isoNum": "414",
+      "name": "Kuveyt",
+      "flag": "🇰🇼",
+      "count": 2
+    }
+  ]
+}

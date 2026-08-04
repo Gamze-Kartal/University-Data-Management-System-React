@@ -1,0 +1,54 @@
+/* Breadcrumb — page-heading altında, kaynak muted tipografi */
+
+.layout-breadcrumb {
+  margin: 0 0 8px;
+}
+
+.layout-breadcrumb__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.layout-breadcrumb__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.layout-breadcrumb__link {
+  color: #8898aa;
+  text-decoration: none;
+  font-weight: 400;
+}
+
+.layout-breadcrumb__link:hover {
+  color: #5e72e4;
+}
+
+.layout-breadcrumb__current {
+  color: #525f7f;
+  font-weight: 600;
+}
+
+.layout-breadcrumb__separator {
+  color: #adb5bd;
+  font-weight: 400;
+}
+
+@media (max-width: 600px) {
+  .layout-breadcrumb {
+    margin-bottom: 6px;
+  }
+
+  .layout-breadcrumb__item {
+    font-size: 0.6875rem;
+  }
+}

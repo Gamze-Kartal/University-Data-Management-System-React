@@ -1,0 +1,286 @@
+/* Öğrenci yönetimi sayfaları — ortak kapsayıcı + kaynak stiller */
+
+.student-module {
+  --surface: #ffffff;
+  --line: #e9ecef;
+  --radius: 0.375rem;
+  --ds-radius: 0.375rem;
+  --shadow: 0 0 2rem 0 rgba(136, 152, 170, 0.15);
+  --ds-shadow-sm: 0 0 0.5rem rgba(136, 152, 170, 0.075);
+  --shadow-sm: 0 0 0.5rem rgba(136, 152, 170, 0.075);
+  --muted: #8898aa;
+  --text: #525f7f;
+  --text-primary: #32325d;
+  --purple: #5e72e4;
+  --purple-soft: rgba(94, 114, 228, 0.12);
+  --green: #2dce89;
+  --green-soft: rgba(45, 206, 137, 0.15);
+  --orange: #fb6340;
+  --orange-soft: rgba(251, 99, 64, 0.15);
+  --blue: #11cdef;
+  --blue-soft: rgba(17, 205, 239, 0.15);
+  --table-row-border: #e9ecef;
+  font-family: Helvetica, Arial, sans-serif;
+  color: #525f7f;
+  width: 100%;
+}
+
+.student-module .view-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.student-module .kpi-row,
+.student-module .metric-row {
+  display: grid;
+  gap: 14px;
+}
+
+.student-module .kpi-row {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.student-module .kpi-row--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.student-module .kpi-row--5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.student-module .metric-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.student-module .kpi,
+.student-module .card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--ds-radius);
+  box-shadow: var(--ds-shadow-sm);
+}
+
+.student-module .kpi {
+  padding: 18px;
+  min-width: 0;
+}
+
+.student-module .kpi-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.student-module .kpi-label {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.student-module .kpi-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius);
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.student-module .kpi-icon--purple {
+  background: var(--purple-soft);
+  color: var(--purple);
+}
+
+.student-module .kpi-icon--green {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.student-module .kpi-icon--orange {
+  background: var(--orange-soft);
+  color: var(--orange);
+}
+
+.student-module .kpi-icon--blue {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.student-module .kpi-value {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
+.student-module .kpi-value small {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.student-module .kpi-sub {
+  margin-top: 8px;
+  margin-bottom: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.student-module .charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.student-module .charts--stack {
+  grid-template-columns: 1fr;
+}
+
+.student-module .card {
+  padding: 18px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.student-module .card--wide {
+  width: 100%;
+}
+
+.student-module .card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.student-module .card-head h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.student-module .card-head p {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  font-weight: 300;
+}
+
+.student-module .chart-box {
+  height: 300px;
+  position: relative;
+  width: 100%;
+}
+
+.student-module .chart-box--sm {
+  height: 250px;
+}
+
+.student-module .chart-box--ulus,
+.student-module .chart-box--donut {
+  height: 280px;
+}
+
+.student-module .level-view {
+  display: none;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.student-module .level-view.is-visible {
+  display: flex;
+}
+
+.student-module .map-view {
+  display: none;
+}
+
+.student-module .map-view.is-visible {
+  display: block;
+}
+
+.student-module .map-floating-tip {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  display: none;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.92);
+  color: #fff;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  max-width: 220px;
+}
+
+.student-module .map-error,
+.student-module .world-map-error {
+  margin: 24px 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.student-module .region-donut-wrap,
+.student-module .map-donut-wrap {
+  position: relative;
+  width: 100%;
+  height: 260px;
+}
+
+.student-module .region-donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+}
+
+.student-module .region-donut-name,
+.student-module .prog-donut-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.student-module .region-donut-pct,
+.student-module .prog-donut-pct {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+@media (max-width: 1200px) {
+  .student-module .kpi-row,
+  .student-module .kpi-row--5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .student-module .kpi-row--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .student-module .kpi-row,
+  .student-module .kpi-row--4,
+  .student-module .kpi-row--5,
+  .student-module .metric-row,
+  .student-module .charts {
+    grid-template-columns: 1fr;
+  }
+}

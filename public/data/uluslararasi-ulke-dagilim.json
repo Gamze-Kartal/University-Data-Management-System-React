@@ -1,0 +1,598 @@
+{
+  "updatedAt": "2025-2026",
+  "pageSize": 8,
+  "rows": [
+    {
+      "country": "Azerbaycan",
+      "flag": "🇦🇿",
+      "iso2": "AZ",
+      "male": 157,
+      "female": 129,
+      "total": 286
+    },
+    {
+      "country": "Suriye",
+      "flag": "🇸🇾",
+      "iso2": "SY",
+      "male": 136,
+      "female": 112,
+      "total": 248
+    },
+    {
+      "country": "Türkmenistan",
+      "flag": "🇹🇲",
+      "iso2": "TM",
+      "male": 106,
+      "female": 86,
+      "total": 192
+    },
+    {
+      "country": "Irak",
+      "flag": "🇮🇶",
+      "iso2": "IQ",
+      "male": 92,
+      "female": 76,
+      "total": 168
+    },
+    {
+      "country": "İran",
+      "flag": "🇮🇷",
+      "iso2": "IR",
+      "male": 78,
+      "female": 64,
+      "total": 142
+    },
+    {
+      "country": "Afganistan",
+      "flag": "🇦🇫",
+      "iso2": "AF",
+      "male": 70,
+      "female": 58,
+      "total": 128
+    },
+    {
+      "country": "Somali",
+      "flag": "🇸🇴",
+      "iso2": "SO",
+      "male": 53,
+      "female": 43,
+      "total": 96
+    },
+    {
+      "country": "Almanya",
+      "flag": "🇩🇪",
+      "iso2": "DE",
+      "male": 48,
+      "female": 40,
+      "total": 88
+    },
+    {
+      "country": "Kazakistan",
+      "flag": "🇰🇿",
+      "iso2": "KZ",
+      "male": 45,
+      "female": 37,
+      "total": 82
+    },
+    {
+      "country": "Özbekistan",
+      "flag": "🇺🇿",
+      "iso2": "UZ",
+      "male": 41,
+      "female": 33,
+      "total": 74
+    },
+    {
+      "country": "Filistin",
+      "flag": "🇵🇸",
+      "iso2": "PS",
+      "male": 37,
+      "female": 31,
+      "total": 68
+    },
+    {
+      "country": "Ürdün",
+      "flag": "🇯🇴",
+      "iso2": "JO",
+      "male": 30,
+      "female": 24,
+      "total": 54
+    },
+    {
+      "country": "Libya",
+      "flag": "🇱🇾",
+      "iso2": "LY",
+      "male": 26,
+      "female": 22,
+      "total": 48
+    },
+    {
+      "country": "Mısır",
+      "flag": "🇪🇬",
+      "iso2": "EG",
+      "male": 25,
+      "female": 21,
+      "total": 46
+    },
+    {
+      "country": "Pakistan",
+      "flag": "🇵🇰",
+      "iso2": "PK",
+      "male": 24,
+      "female": 20,
+      "total": 44
+    },
+    {
+      "country": "Yemen",
+      "flag": "🇾🇪",
+      "iso2": "YE",
+      "male": 23,
+      "female": 19,
+      "total": 42
+    },
+    {
+      "country": "Nijerya",
+      "flag": "🇳🇬",
+      "iso2": "NG",
+      "male": 21,
+      "female": 17,
+      "total": 38
+    },
+    {
+      "country": "Rusya",
+      "flag": "🇷🇺",
+      "iso2": "RU",
+      "male": 20,
+      "female": 16,
+      "total": 36
+    },
+    {
+      "country": "Çin",
+      "flag": "🇨🇳",
+      "iso2": "CN",
+      "male": 19,
+      "female": 15,
+      "total": 34
+    },
+    {
+      "country": "Gürcistan",
+      "flag": "🇬🇪",
+      "iso2": "GE",
+      "male": 18,
+      "female": 14,
+      "total": 32
+    },
+    {
+      "country": "Kırgızistan",
+      "flag": "🇰🇬",
+      "iso2": "KG",
+      "male": 17,
+      "female": 13,
+      "total": 30
+    },
+    {
+      "country": "Tacikistan",
+      "flag": "🇹🇯",
+      "iso2": "TJ",
+      "male": 15,
+      "female": 13,
+      "total": 28
+    },
+    {
+      "country": "Lübnan",
+      "flag": "🇱🇧",
+      "iso2": "LB",
+      "male": 14,
+      "female": 12,
+      "total": 26
+    },
+    {
+      "country": "Fas",
+      "flag": "🇲🇦",
+      "iso2": "MA",
+      "male": 13,
+      "female": 11,
+      "total": 24
+    },
+    {
+      "country": "Endonezya",
+      "flag": "🇮🇩",
+      "iso2": "ID",
+      "male": 12,
+      "female": 10,
+      "total": 22
+    },
+    {
+      "country": "Bangladeş",
+      "flag": "🇧🇩",
+      "iso2": "BD",
+      "male": 11,
+      "female": 9,
+      "total": 20
+    },
+    {
+      "country": "Suudi Arabistan",
+      "flag": "🇸🇦",
+      "iso2": "SA",
+      "male": 10,
+      "female": 8,
+      "total": 18
+    },
+    {
+      "country": "Arnavutluk",
+      "flag": "🇦🇱",
+      "iso2": "AL",
+      "male": 9,
+      "female": 7,
+      "total": 16
+    },
+    {
+      "country": "Bosna Hersek",
+      "flag": "🇧🇦",
+      "iso2": "BA",
+      "male": 9,
+      "female": 7,
+      "total": 16
+    },
+    {
+      "country": "Ukrayna",
+      "flag": "🇺🇦",
+      "iso2": "UA",
+      "male": 8,
+      "female": 6,
+      "total": 14
+    },
+    {
+      "country": "Fransa",
+      "flag": "🇫🇷",
+      "iso2": "FR",
+      "male": 8,
+      "female": 6,
+      "total": 14
+    },
+    {
+      "country": "İtalya",
+      "flag": "🇮🇹",
+      "iso2": "IT",
+      "male": 7,
+      "female": 5,
+      "total": 12
+    },
+    {
+      "country": "Birleşik Krallık",
+      "flag": "🇬🇧",
+      "iso2": "GB",
+      "male": 7,
+      "female": 5,
+      "total": 12
+    },
+    {
+      "country": "ABD",
+      "flag": "🇺🇸",
+      "iso2": "US",
+      "male": 7,
+      "female": 5,
+      "total": 12
+    },
+    {
+      "country": "Hollanda",
+      "flag": "🇳🇱",
+      "iso2": "NL",
+      "male": 6,
+      "female": 4,
+      "total": 10
+    },
+    {
+      "country": "Bulgaristan",
+      "flag": "🇧🇬",
+      "iso2": "BG",
+      "male": 6,
+      "female": 4,
+      "total": 10
+    },
+    {
+      "country": "Romanya",
+      "flag": "🇷🇴",
+      "iso2": "RO",
+      "male": 6,
+      "female": 4,
+      "total": 10
+    },
+    {
+      "country": "Kuzey Makedonya",
+      "flag": "🇲🇰",
+      "iso2": "MK",
+      "male": 4,
+      "female": 4,
+      "total": 8
+    },
+    {
+      "country": "Kosova",
+      "flag": "🇽🇰",
+      "iso2": "XK",
+      "male": 4,
+      "female": 4,
+      "total": 8
+    },
+    {
+      "country": "Tunus",
+      "flag": "🇹🇳",
+      "iso2": "TN",
+      "male": 4,
+      "female": 4,
+      "total": 8
+    },
+    {
+      "country": "Cezayir",
+      "flag": "🇩🇿",
+      "iso2": "DZ",
+      "male": 4,
+      "female": 4,
+      "total": 8
+    },
+    {
+      "country": "Sudan",
+      "flag": "🇸🇩",
+      "iso2": "SD",
+      "male": 4,
+      "female": 4,
+      "total": 8
+    },
+    {
+      "country": "Etiyopya",
+      "flag": "🇪🇹",
+      "iso2": "ET",
+      "male": 3,
+      "female": 3,
+      "total": 6
+    },
+    {
+      "country": "Kenya",
+      "flag": "🇰🇪",
+      "iso2": "KE",
+      "male": 3,
+      "female": 3,
+      "total": 6
+    },
+    {
+      "country": "Gana",
+      "flag": "🇬🇭",
+      "iso2": "GH",
+      "male": 3,
+      "female": 3,
+      "total": 6
+    },
+    {
+      "country": "Kamerun",
+      "flag": "🇨🇲",
+      "iso2": "CM",
+      "male": 3,
+      "female": 3,
+      "total": 6
+    },
+    {
+      "country": "Senegal",
+      "flag": "🇸🇳",
+      "iso2": "SN",
+      "male": 3,
+      "female": 3,
+      "total": 6
+    },
+    {
+      "country": "Hindistan",
+      "flag": "🇮🇳",
+      "iso2": "IN",
+      "male": 3,
+      "female": 3,
+      "total": 6
+    },
+    {
+      "country": "Japonya",
+      "flag": "🇯🇵",
+      "iso2": "JP",
+      "male": 2,
+      "female": 2,
+      "total": 4
+    },
+    {
+      "country": "Güney Kore",
+      "flag": "🇰🇷",
+      "iso2": "KR",
+      "male": 2,
+      "female": 2,
+      "total": 4
+    },
+    {
+      "country": "Malezya",
+      "flag": "🇲🇾",
+      "iso2": "MY",
+      "male": 2,
+      "female": 2,
+      "total": 4
+    },
+    {
+      "country": "Tayland",
+      "flag": "🇹🇭",
+      "iso2": "TH",
+      "male": 2,
+      "female": 2,
+      "total": 4
+    },
+    {
+      "country": "Vietnam",
+      "flag": "🇻🇳",
+      "iso2": "VN",
+      "male": 2,
+      "female": 2,
+      "total": 4
+    },
+    {
+      "country": "Filipinler",
+      "flag": "🇵🇭",
+      "iso2": "PH",
+      "male": 2,
+      "female": 2,
+      "total": 4
+    },
+    {
+      "country": "Brezilya",
+      "flag": "🇧🇷",
+      "iso2": "BR",
+      "male": 2,
+      "female": 2,
+      "total": 4
+    },
+    {
+      "country": "Arjantin",
+      "flag": "🇦🇷",
+      "iso2": "AR",
+      "male": 1,
+      "female": 1,
+      "total": 2
+    },
+    {
+      "country": "Meksika",
+      "flag": "🇲🇽",
+      "iso2": "MX",
+      "male": 1,
+      "female": 1,
+      "total": 2
+    },
+    {
+      "country": "Kanada",
+      "flag": "🇨🇦",
+      "iso2": "CA",
+      "male": 1,
+      "female": 1,
+      "total": 2
+    },
+    {
+      "country": "Avustralya",
+      "flag": "🇦🇺",
+      "iso2": "AU",
+      "male": 1,
+      "female": 1,
+      "total": 2
+    },
+    {
+      "country": "Yeni Zelanda",
+      "flag": "🇳🇿",
+      "iso2": "NZ",
+      "male": 1,
+      "female": 1,
+      "total": 2
+    },
+    {
+      "country": "İspanya",
+      "flag": "🇪🇸",
+      "iso2": "ES",
+      "male": 1,
+      "female": 1,
+      "total": 2
+    },
+    {
+      "country": "Portekiz",
+      "flag": "🇵🇹",
+      "iso2": "PT",
+      "male": 1,
+      "female": 1,
+      "total": 2
+    },
+    {
+      "country": "İsveç",
+      "flag": "🇸🇪",
+      "iso2": "SE",
+      "male": 1,
+      "female": 1,
+      "total": 2
+    },
+    {
+      "country": "Norveç",
+      "flag": "🇳🇴",
+      "iso2": "NO",
+      "male": 1,
+      "female": 1,
+      "total": 2
+    },
+    {
+      "country": "Danimarka",
+      "flag": "🇩🇰",
+      "iso2": "DK",
+      "male": 1,
+      "female": 1,
+      "total": 2
+    },
+    {
+      "country": "Finlandiya",
+      "flag": "🇫🇮",
+      "iso2": "FI",
+      "male": 1,
+      "female": 1,
+      "total": 2
+    },
+    {
+      "country": "Polonya",
+      "flag": "🇵🇱",
+      "iso2": "PL",
+      "male": 1,
+      "female": 1,
+      "total": 2
+    },
+    {
+      "country": "Çekya",
+      "flag": "🇨🇿",
+      "iso2": "CZ",
+      "male": 1,
+      "female": 1,
+      "total": 2
+    },
+    {
+      "country": "Macaristan",
+      "flag": "🇭🇺",
+      "iso2": "HU",
+      "male": 1,
+      "female": 1,
+      "total": 2
+    },
+    {
+      "country": "Avusturya",
+      "flag": "🇦🇹",
+      "iso2": "AT",
+      "male": 1,
+      "female": 1,
+      "total": 2
+    },
+    {
+      "country": "İsviçre",
+      "flag": "🇨🇭",
+      "iso2": "CH",
+      "male": 1,
+      "female": 1,
+      "total": 2
+    },
+    {
+      "country": "Belçika",
+      "flag": "🇧🇪",
+      "iso2": "BE",
+      "male": 1,
+      "female": 1,
+      "total": 2
+    },
+    {
+      "country": "Yunanistan",
+      "flag": "🇬🇷",
+      "iso2": "GR",
+      "male": 1,
+      "female": 1,
+      "total": 2
+    },
+    {
+      "country": "Kuveyt",
+      "flag": "🇰🇼",
+      "iso2": "KW",
+      "male": 1,
+      "female": 1,
+      "total": 2
+    }
+  ]
+}

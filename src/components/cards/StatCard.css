@@ -1,0 +1,139 @@
+/* StatCard — kaynak KPI kartı + UI_RULES renkleri */
+
+.stat-card {
+  --stat-primary: #5e72e4;
+  --stat-info: #11cdef;
+  --stat-success: #2dce89;
+  --stat-warning: #fb6340;
+  --stat-danger: #f5365c;
+  --stat-default: #172b4d;
+  --stat-gray-600: #8898aa;
+  --stat-gray-700: #525f7f;
+  --stat-gray-800: #32325d;
+  --stat-shadow: 0 0 2rem 0 rgba(136, 152, 170, 0.15);
+  --stat-radius: 0.375rem;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: 1.25rem 1.5rem;
+  background: #ffffff;
+  border: 1px solid #e9ecef;
+  border-radius: var(--stat-radius);
+  box-shadow: var(--stat-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  font-family: Helvetica, Arial, sans-serif;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(94, 114, 228, 0.35);
+  box-shadow: 0 0 3rem rgba(136, 152, 170, 0.175);
+}
+
+.stat-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.875rem;
+}
+
+.stat-card__title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--stat-gray-600);
+  line-height: 1.35;
+}
+
+.stat-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--stat-radius);
+  flex-shrink: 0;
+  font-size: 1.125rem;
+}
+
+.stat-card--primary .stat-card__icon {
+  background: rgba(94, 114, 228, 0.12);
+  color: var(--stat-primary);
+}
+
+.stat-card--success .stat-card__icon {
+  background: rgba(45, 206, 137, 0.12);
+  color: var(--stat-success);
+}
+
+.stat-card--warning .stat-card__icon {
+  background: rgba(251, 99, 64, 0.12);
+  color: var(--stat-warning);
+}
+
+.stat-card--info .stat-card__icon {
+  background: rgba(17, 205, 239, 0.12);
+  color: var(--stat-info);
+}
+
+.stat-card--danger .stat-card__icon {
+  background: rgba(245, 54, 92, 0.12);
+  color: var(--stat-danger);
+}
+
+.stat-card--default .stat-card__icon {
+  background: rgba(23, 43, 77, 0.12);
+  color: var(--stat-default);
+}
+
+.stat-card__value {
+  margin: 0 0 0.4rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--stat-gray-800);
+  line-height: 1.2;
+}
+
+.stat-card__suffix {
+  margin-left: 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--stat-gray-600);
+}
+
+.stat-card__trend {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.stat-card__trend--up {
+  color: var(--stat-success);
+}
+
+.stat-card__trend--neutral {
+  color: var(--stat-gray-600);
+}
+
+.stat-card__subtext {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--stat-gray-600);
+  line-height: 1.4;
+}
+
+@media (max-width: 575.98px) {
+  .stat-card {
+    padding: 1rem 1.15rem;
+  }
+
+  .stat-card__value {
+    font-size: 1.5rem;
+  }
+}

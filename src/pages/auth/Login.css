@@ -1,0 +1,212 @@
+/* UI_RULES.md — Argon / Soft UI login stilleri */
+
+.login-page {
+  --color-primary: #5e72e4;
+  --color-default: #172b4d;
+  --color-danger: #f5365c;
+  --color-body-bg: #f8f9fe;
+  --color-gray-100: #f6f9fc;
+  --color-gray-200: #e9ecef;
+  --color-gray-600: #8898aa;
+  --color-gray-700: #525f7f;
+  --color-gray-800: #32325d;
+  --box-shadow: 0 0 2rem 0 rgba(136, 152, 170, 0.15);
+  --border-radius: 0.375rem;
+
+  min-height: 100vh;
+  background-color: var(--color-body-bg);
+  font-family: Helvetica, Arial, sans-serif;
+  color: var(--color-gray-700);
+}
+
+.login-page__header {
+  padding: 4.5rem 0 7rem;
+}
+
+.bg-gradient-default {
+  background: linear-gradient(
+    87deg,
+    var(--color-default) 0,
+    #1a174d 100%
+  ) !important;
+}
+
+.login-page__title {
+  font-size: 1.625rem;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 0.5rem;
+}
+
+.login-page__subtitle {
+  font-size: 1rem;
+  font-weight: 300;
+  line-height: 1.7;
+  opacity: 0.9;
+  margin-bottom: 0;
+}
+
+.login-page__container {
+  margin-top: -6rem;
+  position: relative;
+  z-index: 1;
+}
+
+.login-card {
+  border-radius: var(--border-radius);
+  box-shadow: var(--box-shadow) !important;
+}
+
+.login-card .card-header {
+  border-bottom: 0;
+  padding: 1.25rem 1.5rem;
+}
+
+.login-card .card-body {
+  padding: 1.25rem 1.5rem;
+}
+
+.login-card__heading {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--color-gray-800);
+}
+
+.login-card__hint {
+  font-size: 0.875rem;
+  color: var(--color-gray-600);
+}
+
+.login-page .form-control-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-gray-800);
+}
+
+.login-page .input-group-alternative {
+  transition: box-shadow 0.15s ease;
+  border: 0;
+  box-shadow: 0 1px 3px rgba(50, 50, 93, 0.15),
+    0 1px 0 rgba(0, 0, 0, 0.02);
+  border-radius: var(--border-radius);
+  background-color: #ffffff;
+}
+
+.login-page .input-group-alternative .input-group-text {
+  background-color: #ffffff;
+  border: 0;
+  color: var(--color-gray-600);
+  padding-left: 1rem;
+}
+
+.login-page .input-group-alternative .form-control {
+  border: 0;
+  background-color: #ffffff;
+  color: var(--color-gray-700);
+  font-size: 0.875rem;
+  padding: 0.75rem 1rem;
+  box-shadow: none;
+}
+
+.login-page .input-group-alternative .form-control:focus {
+  box-shadow: none;
+}
+
+.login-page .form-group.focused .input-group-alternative {
+  box-shadow: 0 4px 6px rgba(50, 50, 93, 0.11),
+    0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.login-page .input-group-alternative .form-control.is-invalid,
+.login-page .input-group-alternative .form-control.is-valid {
+  background-image: none;
+  padding-right: 1rem;
+}
+
+.login-page .invalid-feedback {
+  display: none;
+  font-size: 0.75rem;
+  color: var(--color-danger);
+}
+
+.login-page .form-control.is-invalid ~ .invalid-feedback,
+.login-page .was-validated .form-control:invalid ~ .invalid-feedback {
+  display: block;
+}
+
+.login-page .input-group.is-invalid .invalid-feedback,
+.login-page .form-group:has(.is-invalid) .invalid-feedback {
+  display: block;
+}
+
+.login-alert {
+  font-size: 0.875rem;
+  border-radius: var(--border-radius);
+  border: 0;
+  background-color: rgba(245, 54, 92, 0.1);
+  color: var(--color-danger);
+}
+
+.login-submit-btn {
+  width: 100%;
+  max-width: 12rem;
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--border-radius);
+  box-shadow: 0 4px 6px rgba(50, 50, 93, 0.11),
+    0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.login-submit-btn:hover,
+.login-submit-btn:focus {
+  background-color: #324cdd !important;
+  border-color: #324cdd !important;
+}
+
+.login-submit-btn:disabled {
+  opacity: 0.7;
+}
+
+@media (max-width: 767.98px) {
+  .login-page__header {
+    padding: 3rem 0 5.5rem;
+  }
+
+  .login-page__title {
+    font-size: 1.25rem;
+  }
+
+  .login-page__subtitle {
+    font-size: 0.875rem;
+    padding: 0 0.5rem;
+  }
+
+  .login-page__container {
+    margin-top: -4.5rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .login-card .card-body {
+    padding: 1.25rem !important;
+  }
+
+  .login-submit-btn {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .login-page__header {
+    padding: 2.5rem 0 4.5rem;
+  }
+
+  .login-page__title {
+    font-size: 1.125rem;
+  }
+}

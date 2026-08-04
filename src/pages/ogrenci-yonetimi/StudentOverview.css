@@ -1,0 +1,193 @@
+/* Öğrenci Yönetimi — Genel Bakış (data-panel="toplam")
+   Kaynak stiller: dashboard.css + pages-widgets.css (son yüklenen kural öncelikli) */
+
+.student-overview {
+  --surface: #ffffff;
+  --line: #e9ecef;
+  --radius: 0.375rem;
+  --ds-radius: 0.375rem;
+  --shadow: 0 0 2rem 0 rgba(136, 152, 170, 0.15);
+  --ds-shadow-sm: 0 0 0.5rem rgba(136, 152, 170, 0.075);
+  --muted: #8898aa;
+  --text-primary: #32325d;
+  --purple: #5e72e4;
+  --purple-soft: rgba(94, 114, 228, 0.12);
+  --green: #2dce89;
+  --green-soft: rgba(45, 206, 137, 0.15);
+  --orange: #fb6340;
+  --orange-soft: rgba(251, 99, 64, 0.15);
+  --blue: #11cdef;
+  --blue-soft: rgba(17, 205, 239, 0.15);
+  font-family: Helvetica, Arial, sans-serif;
+  color: #525f7f;
+  width: 100%;
+}
+
+.student-overview .view-panel {
+  display: none;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.student-overview .view-panel.is-visible {
+  display: flex;
+}
+
+.student-overview .kpi-row,
+.student-overview .metric-row {
+  display: grid;
+  gap: 14px;
+}
+
+.student-overview .kpi-row {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.student-overview .metric-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.student-overview .kpi,
+.student-overview .card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--ds-radius);
+  box-shadow: var(--ds-shadow-sm);
+}
+
+.student-overview .kpi {
+  padding: 18px;
+  min-width: 0;
+}
+
+.student-overview .kpi-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.student-overview .kpi-label {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.student-overview .kpi-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius);
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.student-overview .kpi-icon--purple {
+  background: var(--purple-soft);
+  color: var(--purple);
+}
+
+.student-overview .kpi-icon--green {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.student-overview .kpi-icon--orange {
+  background: var(--orange-soft);
+  color: var(--orange);
+}
+
+.student-overview .kpi-icon--blue {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.student-overview .kpi-value {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
+.student-overview .kpi-value small {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.student-overview .kpi-sub {
+  margin-top: 8px;
+  margin-bottom: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.student-overview .charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.student-overview .card {
+  padding: 18px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.student-overview .card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.student-overview .card-head h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.student-overview .card-head p {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  font-weight: 300;
+}
+
+.student-overview .chart-box {
+  height: 300px;
+  position: relative;
+  width: 100%;
+}
+
+.student-overview .chart-box--sm {
+  height: 250px;
+}
+
+@media (max-width: 1200px) {
+  .student-overview .kpi-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1000px) {
+  .student-overview .kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .student-overview .kpi-row,
+  .student-overview .metric-row,
+  .student-overview .charts {
+    grid-template-columns: 1fr;
+  }
+}
