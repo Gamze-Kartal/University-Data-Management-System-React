@@ -1,0 +1,123 @@
+/* SimpleHeader — Soft UI / Argon gradient şerit (UI_RULES) */
+
+.simple-header.header.bg-default {
+  position: relative;
+  background: linear-gradient(87deg, var(--default, #172b4d) 0, var(--primary, #5e72e4) 100%) !important;
+  padding-top: 1.25rem;
+  padding-bottom: 5.5rem;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.simple-header__inner {
+  width: 100%;
+  max-width: none;
+  padding-left: 32px;
+  padding-right: 32px;
+  box-sizing: border-box;
+}
+
+.simple-header__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+}
+
+.simple-header__titles {
+  min-width: 0;
+  flex: 1;
+}
+
+.simple-header__breadcrumb {
+  margin-bottom: 0.5rem;
+}
+
+.simple-header__breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.simple-header__breadcrumb li {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.4;
+}
+
+.simple-header__breadcrumb a {
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+}
+
+.simple-header__breadcrumb a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.simple-header__breadcrumb .sep {
+  margin: 0 0.4rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.simple-header__breadcrumb [aria-current='page'] {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.simple-header__parent {
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  opacity: 0.85;
+  margin-bottom: 0.35rem !important;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.simple-header__title {
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #ffffff !important;
+  margin: 0;
+}
+
+.simple-header__subtitle {
+  margin-top: 0.4rem !important;
+  font-size: 0.875rem;
+  font-weight: 300;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.85) !important;
+  max-width: 52rem;
+}
+
+@media (max-width: 992px) {
+  .simple-header__inner {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+@media (max-width: 900px) {
+  .simple-header.header.bg-default {
+    padding-bottom: 4.5rem;
+  }
+
+  .simple-header__inner {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .simple-header__title {
+    font-size: 1.25rem;
+  }
+}

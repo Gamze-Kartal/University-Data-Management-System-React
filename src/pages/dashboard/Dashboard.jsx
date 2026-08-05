@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Col, Container, Row } from 'reactstrap';
+import { Card, CardBody, Col, Container, Row } from 'reactstrap';
 import StatCard from '../../components/cards/StatCard';
 import MonthlySummary from '../../components/cards/MonthlySummary';
 import FacultyStudentsChart from '../../components/charts/FacultyStudentsChart';
@@ -29,43 +29,64 @@ function Dashboard() {
                 sm="6"
                 lg="4"
                 xl="3"
-                className="dashboard-stats-col"
+                className="dashboard-stats-col mb-4"
               >
-                <StatCard
-                  title={stat.title}
-                  value={stat.value}
-                  icon={stat.icon}
-                  color={stat.color}
-                  trend={stat.trend}
-                  subtext={stat.subtext}
-                />
+                <Card className="shadow border-0 h-100 dashboard-stat-card">
+                  <CardBody className="p-0">
+                    <StatCard
+                      title={stat.title}
+                      value={stat.value}
+                      icon={stat.icon}
+                      color={stat.color}
+                      trend={stat.trend}
+                      subtext={stat.subtext}
+                    />
+                  </CardBody>
+                </Card>
               </Col>
             ))}
           </Row>
         </section>
 
-        <section className="dashboard-page__summary">
-          <MonthlySummary
-            title={summary.title}
-            subtitle={summary.subtitle}
-            items={summary.items}
-          />
+        <section className="dashboard-page__summary mb-4">
+          <Card className="shadow border-0">
+            <CardBody>
+              <MonthlySummary
+                title={summary.title}
+                subtitle={summary.subtitle}
+                items={summary.items}
+              />
+            </CardBody>
+          </Card>
         </section>
 
         <section
-          className="dashboard-page__charts dashboard-page__charts--single"
+          className="dashboard-page__charts mb-4"
           aria-label="Fakülte öğrenci grafiği"
         >
-          <FacultyStudentsChart />
+          <Card className="shadow border-0">
+            <CardBody>
+              <FacultyStudentsChart />
+            </CardBody>
+          </Card>
         </section>
 
-        <section
-          className="dashboard-page__charts dashboard-page__charts--grid"
-          aria-label="Dağılım grafikleri"
-        >
-          <StaffDistributionChart />
-          <EducationLevelChart />
-        </section>
+        <Row className="dashboard-page__charts-row">
+          <Col lg="6" className="mb-4">
+            <Card className="shadow border-0 h-100">
+              <CardBody>
+                <StaffDistributionChart />
+              </CardBody>
+            </Card>
+          </Col>
+          <Col lg="6" className="mb-4">
+            <Card className="shadow border-0 h-100">
+              <CardBody>
+                <EducationLevelChart />
+              </CardBody>
+            </Card>
+          </Col>
+        </Row>
       </Container>
     </div>
   );

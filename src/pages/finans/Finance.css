@@ -1,0 +1,107 @@
+/* Finans ortak + Gelir / Gider / İdari-Mali sayfa stilleri */
+
+.finance-module {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-family: Helvetica, Arial, sans-serif;
+}
+
+.finance-module .page-header-section--actions {
+  justify-content: flex-end;
+}
+
+.finance-module .year-select {
+  min-width: 120px;
+  align-self: center;
+}
+
+.finance-module .finans-charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .finance-module .finans-charts-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.finance-module .finans-type-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.finance-module .chart-wrap {
+  position: relative;
+  height: 280px;
+}
+
+.finance-module .chart-wrap.chart-tall {
+  height: 320px;
+}
+
+/* İdari ve Mali Veriler */
+
+.finance-module.administrative-finance-module .icon-title {
+  color: var(--accent-indigo);
+}
+
+.finance-module.administrative-finance-module .kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+}
+
+.finance-module.administrative-finance-module .finans-filter-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 16px;
+  align-items: end;
+  margin-bottom: 18px;
+  padding: 16px 18px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+}
+
+.finance-module.administrative-finance-module .finans-filter-panel .filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 160px;
+}
+
+.finance-module.administrative-finance-module .finans-status.is-open {
+  background: rgba(251, 99, 64, 0.1);
+  color: var(--warning);
+  border: 1px solid rgba(251, 99, 64, 0.35);
+}
+
+.finance-module.administrative-finance-module .finans-status.is-done {
+  background: rgba(45, 206, 137, 0.1);
+  color: var(--success);
+  border: 1px solid rgba(45, 206, 137, 0.35);
+}
+
+.finance-module.administrative-finance-module .empty-row td {
+  text-align: center;
+  padding: 28px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 768px) {
+  .finance-module.administrative-finance-module .kpi-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .finance-module.administrative-finance-module .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}

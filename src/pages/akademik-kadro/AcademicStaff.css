@@ -232,16 +232,20 @@
   justify-content: center;
 }
 
-.academic-staff .interactive-filter {
+.academic-staff .interactive-filter,
+.academic-staff .filter-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(140px, 1fr)) auto auto;
-  gap: 14px 16px;
+  grid-template-columns: repeat(4, minmax(150px, 1fr)) auto auto;
+  gap: 16px;
   align-items: end;
+  width: 100%;
+  min-width: 0;
   margin-bottom: 16px;
   padding: 16px 18px;
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
+  box-sizing: border-box;
 }
 
 .academic-staff .filter-field {
@@ -249,6 +253,7 @@
   flex-direction: column;
   gap: 6px;
   min-width: 0;
+  width: 100%;
 }
 
 .academic-staff .filter-field label {
@@ -259,6 +264,8 @@
 
 .academic-staff .form-select {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: var(--ds-btn-height);
   background-color: var(--bg-card);
   border: 1px solid var(--border-color);
@@ -269,6 +276,7 @@
   font-family: inherit;
   outline: none;
   transition: var(--transition);
+  box-sizing: border-box;
 }
 
 .academic-staff .form-select:focus {
@@ -446,15 +454,21 @@
 .modal-overlay {
   position: fixed;
   inset: 0;
+  width: 100vw;
+  height: 100vh;
   background: rgba(15, 23, 42, 0.75);
   backdrop-filter: blur(8px);
-  z-index: 2000;
+  z-index: var(--modal-z, 9999);
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 24px;
+  margin: 0;
+  transform: none;
   opacity: 0;
   visibility: hidden;
   transition: var(--transition);
+  box-sizing: border-box;
 }
 
 .academic-staff .modal-overlay.active,
@@ -590,6 +604,18 @@
   color: #5e72e4;
 }
 
+@media (max-width: 1100px) {
+  .academic-staff .interactive-filter,
+  .academic-staff .filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .academic-staff .filter-apply-btn,
+  .academic-staff .filter-clear-btn {
+    width: 100%;
+  }
+}
+
 @media (max-width: 1024px) {
   .academic-staff .charts-row.grid-2 {
     grid-template-columns: 1fr;
@@ -598,20 +624,11 @@
   .modal-details-grid {
     grid-template-columns: 1fr;
   }
-
-  .academic-staff .interactive-filter {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .academic-staff .filter-apply-btn,
-  .academic-staff .filter-clear-btn {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
 }
 
-@media (max-width: 640px) {
-  .academic-staff .interactive-filter {
+@media (max-width: 650px) {
+  .academic-staff .interactive-filter,
+  .academic-staff .filter-grid {
     grid-template-columns: 1fr;
   }
 }

@@ -1,57 +1,60 @@
-/* Dashboard — kaynak layout uyarlaması */
+/* Dashboard — Soft UI / Reactstrap (UI_RULES) */
 
 .dashboard-page {
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
+  max-width: none;
+  min-width: 0;
 }
 
 .dashboard-page__container {
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
 }
 
 .dashboard-stats-row {
   --bs-gutter-x: 1.25rem;
-  --bs-gutter-y: 1.25rem;
+  --bs-gutter-y: 0;
 }
 
 .dashboard-stats-col {
   display: flex;
 }
 
-.dashboard-stats-col .stat-card {
+.dashboard-stat-card {
   width: 100%;
+  overflow: hidden;
 }
 
-.dashboard-page__charts--single {
-  display: grid;
-  grid-template-columns: 1fr;
+.dashboard-stat-card .card-body {
+  padding: 0 !important;
 }
 
-.dashboard-page__charts--grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
+.dashboard-stat-card .stat-card {
+  box-shadow: none;
+  border: 0;
+  height: 100%;
 }
 
-@media (max-width: 1024px) {
-  .dashboard-page__charts--grid {
-    grid-template-columns: 1fr;
-  }
+.dashboard-page__summary .monthly-summary__card {
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.dashboard-page__charts .card-body,
+.dashboard-page__charts-row .card-body {
+  min-width: 0;
+}
+
+.dashboard-page__charts-row > [class*='col'] {
+  min-width: 0;
 }
 
 @media (max-width: 575.98px) {
-  .dashboard-page,
-  .dashboard-page__container {
-    gap: 1rem;
-  }
-
   .dashboard-stats-row {
     --bs-gutter-x: 0.75rem;
-    --bs-gutter-y: 0.75rem;
   }
 }

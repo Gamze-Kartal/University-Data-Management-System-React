@@ -1,0 +1,182 @@
+/**
+ * Soft UI / Argon yardımcı sınıfları — UI_RULES.md
+ * Mevcut sayfa içeriklerini bozmadan ortak kart, tablo, buton ve form stilleri.
+ */
+
+/* Soft UI negatif üst boşluk (header üzerine kart örtüşmesi) */
+.mt--6 {
+  margin-top: -4.5rem !important;
+}
+
+.mt--5 {
+  margin-top: -3rem !important;
+}
+
+/* Kartlar */
+.card.shadow,
+.card.shadow-sm,
+.card.shadow-lg {
+  border: 0;
+}
+
+.card.shadow {
+  box-shadow: var(--shadow) !important;
+  border-radius: var(--card-radius, 6px);
+}
+
+.card.border-0 {
+  border: 0 !important;
+}
+
+.card-header.border-0 {
+  border-bottom: 0 !important;
+}
+
+.card-header,
+.card-body {
+  padding: var(--card-padding-y, 20px) var(--card-padding-x, 24px);
+}
+
+/* Tablolar */
+.table-responsive,
+.table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table.align-items-center td,
+.table.align-items-center th {
+  vertical-align: middle;
+}
+
+.table thead th {
+  background: var(--gray-100, #f6f9fc);
+  color: var(--gray-700, #525f7f);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid var(--gray-200, #e9ecef);
+  padding: var(--table-cell-padding, 16px);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: var(--table-cell-padding, 16px);
+  color: var(--gray-700, #525f7f);
+  border-top: 1px solid var(--gray-200, #e9ecef);
+  vertical-align: middle;
+}
+
+.table {
+  width: 100%;
+  margin-bottom: 0;
+  border-collapse: collapse;
+}
+
+/* Buton yardımcıları */
+.btn-neutral {
+  color: var(--gray-700, #525f7f) !important;
+  background-color: var(--white, #fff) !important;
+  border-color: var(--gray-200, #e9ecef) !important;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-neutral:hover {
+  color: var(--gray-800, #32325d) !important;
+  background-color: var(--gray-100, #f6f9fc) !important;
+  border-color: var(--gray-200, #e9ecef) !important;
+}
+
+.btn-icon,
+.btn-icon-only {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.btn-icon-only {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+}
+
+.btn-inner--icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn-inner--text {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Form */
+.form-control-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--gray-700, #525f7f);
+}
+
+.needs-validation .invalid-feedback,
+.needs-validation .valid-feedback {
+  display: none;
+  font-size: 0.8125rem;
+}
+
+.needs-validation .is-invalid ~ .invalid-feedback,
+.needs-validation .form-control.is-invalid ~ .invalid-feedback,
+.field-group.is-invalid .invalid-feedback {
+  display: block;
+  color: var(--danger, #f5365c);
+}
+
+.needs-validation .is-valid ~ .valid-feedback,
+.needs-validation .form-control.is-valid ~ .valid-feedback {
+  display: block;
+  color: var(--success, #2dce89);
+}
+
+.text-danger {
+  color: var(--danger, #f5365c) !important;
+}
+
+/* Badge Soft UI */
+.badge-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+  background: transparent !important;
+  padding: 0;
+}
+
+.badge-dot > i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.badge-lg {
+  font-size: 0.8125rem;
+  padding: 0.45em 0.75em;
+}
+
+/* Sayfa içeriği Soft UI container hissi */
+.page-shell {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+
+.page-shell.mt--6 {
+  position: relative;
+  z-index: 1;
+}

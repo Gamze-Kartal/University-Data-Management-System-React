@@ -1,25 +1,25 @@
 /* StatCard — kaynak KPI kartı + UI_RULES renkleri */
 
 .stat-card {
-  --stat-primary: #5e72e4;
-  --stat-info: #11cdef;
-  --stat-success: #2dce89;
-  --stat-warning: #fb6340;
-  --stat-danger: #f5365c;
-  --stat-default: #172b4d;
-  --stat-gray-600: #8898aa;
-  --stat-gray-700: #525f7f;
-  --stat-gray-800: #32325d;
-  --stat-shadow: 0 0 2rem 0 rgba(136, 152, 170, 0.15);
-  --stat-radius: 0.375rem;
+  --stat-primary: var(--primary, #5e72e4);
+  --stat-info: var(--info, #11cdef);
+  --stat-success: var(--success, #2dce89);
+  --stat-warning: var(--warning, #fb6340);
+  --stat-danger: var(--danger, #f5365c);
+  --stat-default: var(--default, #172b4d);
+  --stat-gray-600: var(--gray-600, #8898aa);
+  --stat-gray-700: var(--gray-700, #525f7f);
+  --stat-gray-800: var(--gray-800, #32325d);
+  --stat-shadow: var(--shadow, 0 0 2rem 0 rgba(136, 152, 170, 0.15));
+  --stat-radius: var(--card-radius, 0.375rem);
 
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   height: 100%;
-  padding: 1.25rem 1.5rem;
-  background: #ffffff;
-  border: 1px solid #e9ecef;
+  padding: var(--card-padding-y, 1.25rem) var(--card-padding-x, 1.5rem);
+  background: var(--white, #ffffff);
+  border: 1px solid var(--gray-200, #e9ecef);
   border-radius: var(--stat-radius);
   box-shadow: var(--stat-shadow);
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;

@@ -1,4 +1,4 @@
-﻿/* İnsan Kaynakları — CSS değişkenleri (dashboard.css uyumu) + kaynak widgets */
+/* ?nsan Kaynaklar? ? CSS de?i?kenleri (dashboard.css uyumu) + kaynak widgets */
 .hr-module {
   --primary: #5e72e4;
   --primary-hover: #324cdd;
@@ -100,7 +100,7 @@
   color: var(--ds-btn-text);
   box-shadow: var(--ds-shadow-sm);
 }
-.hr-module .modal-overlay { z-index: 2000; }
+.hr-module .modal-overlay { z-index: var(--modal-z, 9999); }
 
 .hr-overview-links {
   display: grid;
@@ -133,7 +133,7 @@
   color: var(--text-muted);
 }
 
-/* Page-specific widgets â€” chrome styles removed; use dashboard.css portal */
+/* Page-specific widgets ? chrome styles removed; use dashboard.css portal */
 /* Scrollbar */
     ::-webkit-scrollbar {
       width: 8px;
@@ -201,7 +201,7 @@
       font-size: 20px;
     }
 
-    /* NOT: .icon-* renk tonlarÄ± ortak tasarÄ±m sisteminde (pages-widgets.css). */
+    /* NOT: .icon-* renk tonlar? ortak tasar?m sisteminde (pages-widgets.css). */
     .icon-cyan { background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan); }
 
     .kpi-body .kpi-value {
@@ -300,8 +300,8 @@
     .bar-container { height: 320px; }
     .donut-container { height: 280px; display: flex; align-items: center; justify-content: center; }
 
-    /* Ä°dari Personel â€” akademisyen listesi dilinde */
-    /* BÃ¶lÃ¼m baÅŸlÄ±ÄŸÄ± Ã¶lÃ§eÄŸi â€” sayfa adÄ± navbarÄ±n altÄ±ndaki .page-heading'de */
+    /* ?dari Personel ? akademisyen listesi dilinde */
+    /* Bölüm ba?l??? ölçe?i ? sayfa ad? navbar?n alt?ndaki .page-heading'de */
     .idari-page-intro h2 {
       font-size: 1.0625rem;
       font-weight: 600;
@@ -405,14 +405,17 @@
 
     .interactive-filter {
       display: grid;
-      grid-template-columns: repeat(4, minmax(140px, 1fr)) auto;
-      gap: 14px 16px;
+      grid-template-columns: repeat(4, minmax(150px, 1fr)) auto auto;
+      gap: 16px;
       align-items: end;
+      width: 100%;
+      min-width: 0;
       margin-bottom: 16px;
       padding: 16px 18px;
       background: var(--bg-primary);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-md, 12px);
+      box-sizing: border-box;
     }
 
     .filter-field {
@@ -447,7 +450,7 @@
       border-color: var(--accent-indigo);
     }
 
-    /* NOT: .filter-apply-btn ortak tasarÄ±m sisteminde tanÄ±mlÄ±dÄ±r
+    /* NOT: .filter-apply-btn ortak tasar?m sisteminde tan?ml?d?r
        (pages-widgets.css). */
 
     .dept-stat-grid {
@@ -610,7 +613,7 @@
       line-height: 1.2;
     }
 
-    /* NOT: .btn-unit-view ortak tasarÄ±m sisteminde tanÄ±mlÄ±dÄ±r
+    /* NOT: .btn-unit-view ortak tasar?m sisteminde tan?ml?d?r
        (pages-widgets.css). */
 
     .unit-empty {
@@ -649,7 +652,12 @@
 
     @media (max-width: 1100px) {
       .interactive-filter {
-        grid-template-columns: repeat(2, minmax(140px, 1fr)) auto;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .interactive-filter .filter-apply-btn,
+      .interactive-filter .filter-clear-btn {
+        width: 100%;
       }
     }
 
@@ -792,7 +800,7 @@
       font-weight: 700;
     }
 
-    /* NOT: durum rozetleri ortak tasarÄ±m sisteminde (pages-widgets.css). */
+    /* NOT: durum rozetleri ortak tasar?m sisteminde (pages-widgets.css). */
 
     .btn-view-profile {
       background-color: var(--bg-primary);
@@ -908,7 +916,7 @@
       bottom: 0;
       background: rgba(15, 23, 42, 0.75);
       backdrop-filter: blur(8px);
-      z-index: 200;
+      z-index: var(--modal-z, 9999);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -992,7 +1000,7 @@
       margin-bottom: 24px;
     }
 
-    /* NOT: .detail-box ortak tasarÄ±m sisteminde (pages-widgets.css). */
+    /* NOT: .detail-box ortak tasar?m sisteminde (pages-widgets.css). */
 
     .modal-section-title {
       font-size: 14px;

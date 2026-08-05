@@ -61,21 +61,7 @@
   flex-direction: column;
 }
 
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 0 32px;
-  min-height: var(--header-height);
-  height: var(--header-height);
-  background: var(--header-bg, var(--surface));
-  border-bottom: 1px solid var(--line);
-  box-shadow: var(--navbar-shadow);
-  position: sticky;
-  top: 0;
-  z-index: 1100;
-}
+/* Layout navbar MainLayout/Navbar.css üzerinden yönetilir; burada sabit sticky override yok */
 
 /* NavbarÄ±n solu: tÃ¼m sayfalarda sabit kurum + sistem adÄ± */
 .topbar-brand {

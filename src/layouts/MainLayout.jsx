@@ -2,13 +2,11 @@ import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from '../components/layout/Sidebar';
 import Navbar from '../components/layout/Navbar';
-import Breadcrumb from '../components/layout/Breadcrumb';
-import PageHeader from '../components/layout/PageHeader';
-import QuickMenu from '../components/layout/QuickMenu';
+import SimpleHeader from '../components/headers/SimpleHeader';
 import './MainLayout.css';
 
 /**
- * Ortak yönetim paneli layout'u — kaynak portal yapısına birebir.
+ * Ortak yönetim paneli layout'u — UI_RULES Soft UI kabuğu.
  */
 function MainLayout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -17,7 +15,7 @@ function MainLayout() {
   const toggleSidebar = () => setIsSidebarOpen((open) => !open);
 
   return (
-    <div className="portal main-layout">
+    <div className="portal main-layout app-layout">
       <div
         className={`main-layout__overlay${isSidebarOpen ? ' main-layout__overlay--visible' : ''}`}
         onClick={closeSidebar}
@@ -26,18 +24,12 @@ function MainLayout() {
 
       <Sidebar isOpen={isSidebarOpen} onClose={closeSidebar} />
 
-      <div className="main">
+      <div className="main main-content">
         <Navbar onMenuToggle={toggleSidebar} />
 
-        <div className="page-heading">
-          <div className="page-heading-text">
-            <Breadcrumb />
-            <PageHeader />
-          </div>
-          <QuickMenu />
-        </div>
+        <SimpleHeader />
 
-        <main className="content main-layout__content">
+        <main className="content page-content main-layout__content page-shell mt--6">
           <Outlet />
         </main>
       </div>

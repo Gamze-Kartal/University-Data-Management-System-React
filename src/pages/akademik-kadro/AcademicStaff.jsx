@@ -136,7 +136,7 @@ function AcademicStaff() {
           </div>
         </div>
 
-        <div className="interactive-filter">
+        <div className="interactive-filter filter-grid">
           <div className="filter-field">
             <label htmlFor="facultySelector">Fakülte Seçin</label>
             <select

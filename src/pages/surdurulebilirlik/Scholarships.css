@@ -1,0 +1,512 @@
+/* Burs Verileri — kaynak burs-widgets.css + sayfa iskeleti */
+
+.scholarship-module {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-family: Helvetica, Arial, sans-serif;
+}
+
+.scholarship-module .kpi-grid {
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 20px;
+}
+
+/* Kategori detay kartları */
+.scholarship-module .cat-cards-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 860px) {
+  .scholarship-module .cat-cards-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.scholarship-module .cat-detail-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: var(--transition);
+  border-top: 3px solid transparent;
+}
+
+.scholarship-module .cat-yemek { border-top-color: var(--warning); }
+.scholarship-module .cat-nakdi { border-top-color: var(--success); }
+.scholarship-module .cat-yurt { border-top-color: var(--primary); }
+
+.scholarship-module .cat-detail-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+}
+
+.scholarship-module .cat-card-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.scholarship-module .cat-card-ico {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.scholarship-module .cat-card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.scholarship-module .cat-card-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.scholarship-module .cat-card-divider {
+  height: 1px;
+  background: var(--border-color);
+  margin: 0 -2px;
+}
+
+.scholarship-module .cat-card-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.scholarship-module .cat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+
+.scholarship-module .cat-row span { color: var(--text-muted); }
+
+.scholarship-module .cat-row strong {
+  color: var(--text-main);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.scholarship-module .cat-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.scholarship-module .cat-progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.scholarship-module .cat-progress-label span:last-child {
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.scholarship-module .cat-progress-track {
+  height: 7px;
+  background: var(--border-color);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.scholarship-module .cat-progress-bar {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.scholarship-module .bar-yemek {
+  background: linear-gradient(90deg, var(--warning), var(--warning));
+}
+
+.scholarship-module .bar-nakdi {
+  background: linear-gradient(90deg, var(--success), var(--success));
+}
+
+.scholarship-module .bar-yurt {
+  background: linear-gradient(90deg, var(--primary), var(--accent-indigo-light));
+}
+
+/* Özet ödeme kartları */
+.scholarship-module .summary-cards-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 600px) {
+  .scholarship-module .summary-cards-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.scholarship-module .summary-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: var(--transition);
+}
+
+.scholarship-module .summary-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+}
+
+.scholarship-module .summary-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.scholarship-module .summary-ico {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.scholarship-module .summary-paid .summary-ico {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.scholarship-module .summary-forecast .summary-ico {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.scholarship-module .summary-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.scholarship-module .summary-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.scholarship-module .summary-big {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  color: var(--text-main);
+}
+
+.scholarship-module .summary-paid .summary-big {
+  color: var(--accent-emerald, var(--success));
+}
+
+.scholarship-module .summary-forecast .summary-big {
+  color: var(--accent-indigo-light, var(--accent-indigo-light));
+}
+
+/* Grafik satırı */
+.scholarship-module .burs-charts-row {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 360px);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .scholarship-module .burs-charts-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.scholarship-module .burs-chart-wrap {
+  position: relative;
+  height: 300px;
+}
+
+.scholarship-module .burs-donut-wrap {
+  position: relative;
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scholarship-module .donut-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-top: 16px;
+}
+
+.scholarship-module .donut-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.scholarship-module .donut-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Filtre paneli */
+.scholarship-module .burs-filter-panel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(140px, 1fr)) auto;
+  gap: 14px 16px;
+  align-items: end;
+  margin-bottom: 20px;
+  padding: 16px 18px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+}
+
+.scholarship-module .burs-filter-panel .filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.scholarship-module .burs-filter-panel .filter-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 700px) {
+  .scholarship-module .burs-filter-panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tablo */
+.scholarship-module .burs-table-wrap {
+  overflow-x: auto;
+  max-height: 420px;
+  overflow-y: auto;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+}
+
+.scholarship-module .burs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.scholarship-module .burs-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg-secondary, var(--bg-card));
+}
+
+.scholarship-module .burs-table th {
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.scholarship-module .burs-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-main);
+  vertical-align: middle;
+}
+
+.scholarship-module .burs-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.scholarship-module .burs-table tbody tr:hover td {
+  background: var(--bg-card-hover, rgba(99, 102, 241, 0.04));
+}
+
+.scholarship-module .col-name { min-width: 200px; }
+.scholarship-module .col-kategori { min-width: 130px; }
+.scholarship-module .col-kurum { min-width: 160px; }
+.scholarship-module .col-start { width: 120px; }
+.scholarship-module .col-end { width: 120px; }
+.scholarship-module .col-ogrenci { width: 120px; text-align: right; }
+.scholarship-module .col-toplam { width: 140px; text-align: right; }
+.scholarship-module .col-action { width: 90px; text-align: center; }
+
+.scholarship-module .burs-table td.col-ogrenci,
+.scholarship-module .burs-table td.col-toplam {
+  text-align: right;
+  font-weight: 600;
+}
+
+.scholarship-module .burs-table td.col-action {
+  text-align: center;
+}
+
+.scholarship-module .burs-empty-row {
+  text-align: center;
+  padding: 28px;
+  color: var(--text-muted);
+}
+
+/* Modal */
+.scholarship-module .burs-detail-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+  z-index: var(--modal-z, 9999);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.scholarship-module .burs-detail-modal.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.scholarship-module .burs-modal-content {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 720px;
+  max-height: 88vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(20px);
+  transition: transform 0.25s;
+}
+
+.scholarship-module .burs-detail-modal.is-open .burs-modal-content {
+  transform: translateY(0);
+}
+
+.scholarship-module .burs-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 22px 24px;
+  border-bottom: 1px solid var(--border-color);
+  gap: 16px;
+}
+
+.scholarship-module .burs-modal-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.scholarship-module .burs-modal-ico {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--primary-soft);
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.scholarship-module .burs-modal-header h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.scholarship-module .burs-modal-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.scholarship-module .burs-modal-header p {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.scholarship-module .burs-modal-close {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: color 0.18s, border-color 0.18s;
+  flex-shrink: 0;
+}
+
+.scholarship-module .burs-modal-close:hover {
+  color: var(--text-main);
+  border-color: var(--accent-indigo);
+}
+
+.scholarship-module .burs-modal-body {
+  padding: 24px;
+}
+
+.scholarship-module .burs-modal-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 480px) {
+  .scholarship-module .burs-modal-info {
+    grid-template-columns: 1fr;
+  }
+}

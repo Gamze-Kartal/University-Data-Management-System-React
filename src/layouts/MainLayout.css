@@ -1,10 +1,13 @@
-/* MainLayout — kaynak dashboard.css portal ölçüleri */
+/* MainLayout — UI_RULES: sidebar 260px, navbar 60px */
 
-.portal.main-layout {
+.portal.main-layout.app-layout {
   --sidebar-width: 260px;
-  --header-height: 72px;
+  --navbar-height: 60px;
+  --topbar-height: 60px;
+  --header-height: 60px;
   --primary: #5e72e4;
   --bg: #f8f9fe;
+  --body-bg: #f8f9fe;
   --surface: #ffffff;
   --text: #525f7f;
   --text-primary: #32325d;
@@ -28,71 +31,65 @@
   --danger: #f5365c;
   --avatar-gradient: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
 
-  display: grid;
-  grid-template-columns: var(--sidebar-width) 1fr;
+  display: flex;
+  width: 100%;
+  min-width: 0;
   min-height: 100vh;
-  background: var(--bg);
+  background: var(--body-bg);
   color: var(--text);
   font-family: var(--font);
   font-size: 16px;
   line-height: 1.5;
+  position: relative;
 }
 
 .main-layout__overlay {
   display: none;
 }
 
-.main {
+.main.main-content {
+  width: calc(100% - var(--sidebar-width));
   min-width: 0;
+  margin-left: var(--sidebar-width);
+  padding-top: var(--navbar-height);
   display: flex;
   flex-direction: column;
-  background: var(--bg);
-}
-
-.page-heading {
-  background: transparent;
-  box-shadow: none;
-  border: none;
-  padding: 24px 32px 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.page-heading-text {
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.content {
-  padding: 24px 32px 32px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  min-width: 0;
+  background: var(--body-bg);
   flex: 1;
 }
 
+.content.page-content {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  padding: 0 32px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  flex: 1;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+}
+
 @media (max-width: 992px) {
-  .page-heading,
-  .content {
+  .content.page-content {
     padding-left: 24px;
     padding-right: 24px;
   }
 }
 
 @media (max-width: 900px) {
-  .portal.main-layout {
-    grid-template-columns: 1fr;
+  .main.main-content {
+    width: 100%;
+    margin-left: 0;
   }
 
   .main-layout__overlay {
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 1150;
+    z-index: var(--overlay-z, 1150);
     background-color: rgba(15, 27, 53, 0.45);
     opacity: 0;
     visibility: hidden;
@@ -104,19 +101,14 @@
     visibility: visible;
   }
 
-  .page-heading,
-  .content {
+  .content.page-content {
     padding-left: 16px;
     padding-right: 16px;
   }
 }
 
 @media (max-width: 600px) {
-  .page-heading {
-    padding-top: 16px;
-  }
-
-  .content {
+  .content.page-content {
     padding-bottom: 24px;
     gap: 16px;
   }

@@ -1,0 +1,95 @@
+/**
+ * UI_RULES.md — merkezi tasarım token'ları
+ * Sayfa/bileşen stilleri bu değişkenleri kullanmalı; rastgele hex yazılmamalı.
+ */
+
+:root {
+  /* Tema renkleri */
+  --primary: #5e72e4;
+  --secondary: #f7fafc;
+  --success: #2dce89;
+  --info: #11cdef;
+  --warning: #fb6340;
+  --danger: #f5365c;
+  --default: #172b4d;
+  --dark: #212529;
+  --darker: #060708;
+  --white: #ffffff;
+  --neutral: #ffffff;
+  --body-bg: #f8f9fe;
+
+  /* Griler */
+  --gray-100: #f6f9fc;
+  --gray-200: #e9ecef;
+  --gray-300: #dee2e6;
+  --gray-400: #ced4da;
+  --gray-500: #adb5bd;
+  --gray-600: #8898aa;
+  --gray-700: #525f7f;
+  --gray-800: #32325d;
+  --gray-900: #212529;
+
+  /* Sidebar */
+  --sidebar-bg: #0f1b35;
+  --sidebar-active: #1a2e55;
+  --sidebar-group: #7a8db3;
+  --sidebar-text: #c8d6f0;
+  --sidebar-accent: #3d6af0;
+  --sidebar-border: #1e2e4a;
+  --sidebar-hover: #162444;
+
+  /* Layout ölçüleri */
+  --sidebar-width: 260px;
+  --navbar-height: 60px;
+  --topbar-height: 60px;
+  --header-height: 60px;
+  --card-radius: 6px;
+  --card-padding-x: 24px;
+  --card-padding-y: 20px;
+  --table-cell-padding: 16px;
+
+  /* Border radius (UI_RULES) */
+  --radius: 0.375rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.4375rem;
+  --radius-lg: 0.5rem;
+  --border-radius: 0.375rem;
+  --border-radius-sm: 0.25rem;
+  --border-radius-lg: 0.4375rem;
+  --border-radius-xl: 0.5rem;
+
+  /* Gölgeler */
+  --shadow-sm: 0 0 0.5rem rgba(136, 152, 170, 0.075);
+  --shadow: 0 0 2rem 0 rgba(136, 152, 170, 0.15);
+  --shadow-lg: 0 0 3rem rgba(136, 152, 170, 0.175);
+  --navbar-shadow: 0 1px 6px rgba(17, 24, 39, 0.06);
+
+  /* Tipografi */
+  --font: Helvetica, Arial, sans-serif;
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-bold: 600;
+  --font-weight-extra: 700;
+
+  /* Uyum alias'ları (mevcut sayfa CSS'leri) */
+  --bg: var(--body-bg);
+  --surface: var(--white);
+  --text: var(--gray-700);
+  --text-primary: var(--gray-800);
+  --muted: var(--gray-600);
+  --line: var(--gray-200);
+  --text-main: var(--gray-800);
+  --text-muted: var(--gray-600);
+  --border-color: var(--gray-200);
+  --accent-indigo: var(--primary);
+  --bg-primary: var(--gray-100);
+  --bg-secondary: var(--white);
+  --bg-card: var(--white);
+
+  /* Z-index katmanları */
+  --sidebar-z: 1200;
+  --overlay-z: 1150;
+  --navbar-z: 1100;
+  --modal-z: 9999;
+  --toast-z: 10000;
+}
