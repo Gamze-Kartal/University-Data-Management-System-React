@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArcElement,
   BarElement,
@@ -10,17 +10,12 @@ import {
 } from 'chart.js';
 import { Bar, Doughnut } from 'react-chartjs-2';
 import {
-  donations,
-  filterDonations,
   fmt,
   fmtCurrency,
-  getDonationKpis,
-  getTypeMap,
-  getUniqueYears,
   typeConfig,
   YEARLY_BAR_COLORS,
-  yearlyIncome,
 } from '../../data/donationsData';
+import { getDonationDashboard } from '../../services/donationApi';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import '../../styles/student-widgets.css';
 import './Donations.css';
@@ -51,35 +46,92 @@ const EMPTY_FILTERS = {
  * Bağış Verileri — kaynak: bagis.html + bagis.js
  */
 function Donations() {
-  const kpis = useMemo(() => getDonationKpis(), []);
-  const typeMap = useMemo(() => getTypeMap(), []);
-  const years = useMemo(() => getUniqueYears(), []);
-
+  const [dashboardData, setDashboardData] = useState(null);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState(EMPTY_FILTERS);
+
+  useEffect(() => {
+    const fetchDonationDashboard = async () => {
+      try {
+        const data = await getDonationDashboard();
+        setDashboardData(data);
+        console.log('Bağış dashboard API cevabı:', data);
+      } catch (error) {
+        console.error('Bağış API hatası:', error);
+      }
+    };
+
+    fetchDonationDashboard();
+  }, []);
+
+  const kpis = useMemo(
+    () => ({
+      totalCount: dashboardData?.totalDonationCount ?? 0,
+      totalAmount: dashboardData?.totalDonationAmount ?? 0,
+      thisYearAmount: dashboardData?.thisYearDonationAmount ?? 0,
+      avgAmount: dashboardData?.averageDonationAmount ?? 0,
+    }),
+    [dashboardData],
+  );
+
+  const donations = useMemo(
+    () =>
+      (dashboardData?.donationList ?? []).map((item) => ({
+        ad: item.donationName,
+        tur: item.type,
+        yil: item.year,
+        sayi: item.donationCount,
+        miktar: item.totalAmount,
+      })),
+    [dashboardData],
+  );
+
+  const years = useMemo(
+    () => [...new Set(donations.map((item) => item.yil))].sort((a, b) => b - a),
+    [donations],
+  );
 
   const filteredDonations = useMemo(() => {
     const minRaw = appliedFilters.minAmount;
     const minAmount = minRaw === '' ? null : Number(minRaw);
 
-    return filterDonations({
-      name: appliedFilters.name,
-      tur: appliedFilters.tur,
-      yil: appliedFilters.yil,
-      minAmount,
-    });
-  }, [appliedFilters]);
+    return donations.filter((item) => {
+      const nameMatches =
+        !appliedFilters.name ||
+        item.ad.toLocaleLowerCase('tr-TR').includes(
+          appliedFilters.name.toLocaleLowerCase('tr-TR'),
+        );
+      const typeMatches =
+        !appliedFilters.tur || item.tur === appliedFilters.tur;
+      const yearMatches =
+        !appliedFilters.yil || String(item.yil) === appliedFilters.yil;
+      const amountMatches =
+        minAmount === null || item.miktar >= minAmount;
 
-  const typeLabels = useMemo(() => Object.keys(typeMap), [typeMap]);
+      return nameMatches && typeMatches && yearMatches && amountMatches;
+    });
+  }, [appliedFilters, donations]);
+
+  const typeDistribution = dashboardData?.donationTypeDistribution ?? [];
+  const typeLabels = useMemo(
+    () => typeDistribution.map((item) => item.type),
+    [typeDistribution],
+  );
 
   const yearChartData = useMemo(
     () => ({
-      labels: yearlyIncome.map((y) => String(y.year)),
+      labels: (dashboardData?.yearlyDonationAmountDistribution ?? []).map(
+        (item) => String(item.year),
+      ),
       datasets: [
         {
           label: 'Bağış Miktarı',
-          data: yearlyIncome.map((y) => y.amount),
-          backgroundColor: yearlyIncome.map(
+          data: (dashboardData?.yearlyDonationAmountDistribution ?? []).map(
+            (item) => item.totalDonationAmount,
+          ),
+          backgroundColor: (
+            dashboardData?.yearlyDonationAmountDistribution ?? []
+          ).map(
             (_, i) => YEARLY_BAR_COLORS[i % YEARLY_BAR_COLORS.length],
           ),
           borderRadius: 8,
@@ -87,7 +139,7 @@ function Donations() {
         },
       ],
     }),
-    [],
+    [dashboardData],
   );
 
   const yearChartOptions = useMemo(
@@ -127,7 +179,7 @@ function Donations() {
       labels: typeLabels,
       datasets: [
         {
-          data: typeLabels.map((t) => typeMap[t].sayi),
+          data: typeDistribution.map((item) => item.ratio),
           backgroundColor: typeLabels.map(
             (t) => (typeConfig[t] || {}).color || '#6366f1',
           ),
@@ -135,7 +187,7 @@ function Donations() {
         },
       ],
     }),
-    [typeLabels, typeMap],
+    [typeDistribution, typeLabels],
   );
 
   const typeChartOptions = useMemo(
@@ -151,14 +203,13 @@ function Donations() {
         tooltip: {
           callbacks: {
             label(ctx) {
-              const pct = ((ctx.parsed / kpis.totalCount) * 100).toFixed(1);
-              return ` ${ctx.label}: ${ctx.parsed.toLocaleString('tr-TR')} (%${pct})`;
+              return ` ${ctx.label}: %${Number(ctx.parsed).toLocaleString('tr-TR')}`;
             },
           },
         },
       },
     }),
-    [kpis.totalCount],
+    [],
   );
 
   const handleFilterChange = (field, value) => {
@@ -234,9 +285,9 @@ function Donations() {
             </div>
           </div>
           <div className="kpi-body">
-            <h3 className="kpi-value">{fmtCurrency(kpis.year2026)}</h3>
+            <h3 className="kpi-value">{fmtCurrency(kpis.thisYearAmount)}</h3>
             <div className="kpi-subtext">
-              <span>2026 yılı</span>
+              <span>Güncel yıl</span>
             </div>
           </div>
         </div>
@@ -258,14 +309,18 @@ function Donations() {
       </section>
 
       <div className="bagis-type-row">
-        {typeLabels.map((tur) => {
+        {[
+          ['Nakdi', dashboardData?.donationTypeSummary?.cashDonation],
+          ['Ayni', dashboardData?.donationTypeSummary?.inKindDonation],
+          ['Proje', dashboardData?.donationTypeSummary?.projectDonation],
+        ].map(([tur, stats]) => {
           const cfg = typeConfig[tur] || {
             color: '#6366f1',
             icon: 'fa-gift',
             sub: tur,
           };
-          const stats = typeMap[tur];
-          const pct = Math.round((stats.miktar / kpis.totalAmount) * 100);
+          const safeStats = stats ?? { amount: 0, count: 0, ratio: 0 };
+          const pct = safeStats.ratio;
 
           return (
             <div
@@ -285,9 +340,9 @@ function Donations() {
                   <p className="bagis-type-sub">{cfg.sub}</p>
                 </div>
               </div>
-              <p className="bagis-type-value">{fmtCurrency(stats.miktar)}</p>
+              <p className="bagis-type-value">{fmtCurrency(safeStats.amount)}</p>
               <div className="bagis-type-meta">
-                <span>{fmt(stats.sayi)} bağış</span>
+                <span>{fmt(safeStats.count)} bağış</span>
                 <span>%{pct}</span>
               </div>
               <div className="bagis-progress-track">

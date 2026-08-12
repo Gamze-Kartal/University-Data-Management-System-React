@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArcElement,
   CategoryScale,
@@ -15,15 +15,9 @@ import {
   fmt,
   fmtCurrency,
   getOccupancyBarClass,
-  getOccupancyPct,
-  getParkingKpis,
-  getTypeCardValues,
-  MONTHS,
-  monthlyCikis,
-  monthlyGiris,
-  parkingLots,
   TYPE_CARD_CONFIG,
 } from '../../data/parkingData';
+import { getParkingDashboard } from '../../services/parkingApi';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import '../../styles/student-widgets.css';
 import './Parking.css';
@@ -49,16 +43,74 @@ const GRID_COLOR = 'rgba(0, 0, 0, 0.06)';
  * Otopark Verileri — kaynak: otopark.html + otopark.js
  */
 function Parking() {
-  const kpis = useMemo(() => getParkingKpis(), []);
-  const typeCardValues = useMemo(() => getTypeCardValues(kpis), [kpis]);
+  const [parkingData, setParkingData] = useState(null);
 
-  const trafficChartData = useMemo(
+  useEffect(() => {
+    const fetchParkingDashboard = async () => {
+      try {
+        const data = await getParkingDashboard();
+        setParkingData(data);
+        console.log('Otopark dashboard API cevabı:', data);
+      } catch (error) {
+        console.error('Otopark API hatası:', error);
+      }
+    };
+
+    fetchParkingDashboard();
+  }, []);
+
+  const details = parkingData?.detailedStatistics;
+
+  const kpis = useMemo(
     () => ({
-      labels: MONTHS,
+      todayGiris: parkingData?.dailyEntryCount ?? 0,
+      todayCikis: parkingData?.dailyExitCount ?? 0,
+      todayGelir: parkingData?.todayCollection ?? parkingData?.parkingRevenue ?? 0,
+      todayUcretsiz: parkingData?.totalFreeEntryCount ?? details?.freeEntryCount ?? 0,
+      todayUcretli: details?.paidEntryCount ?? 0,
+      currentActiveVehicleCount: details?.currentActiveVehicleCount ?? 0,
+      totalCapacity: details?.totalCapacity ?? 0,
+      paidEntryRatio: details?.paidEntryRatio ?? 0,
+      freeEntryRatio: details?.freeEntryRatio ?? 0,
+      currentActiveVehicleRatio: details?.currentActiveVehicleRatio ?? 0,
+      totalCapacityRatio: details?.totalCapacityRatio ?? 0,
+    }),
+    [parkingData, details],
+  );
+
+  const typeCardValues = useMemo(
+    () => ({
+      ucretli: kpis.todayUcretli,
+      ucretsiz: kpis.todayUcretsiz,
+      dolu: kpis.currentActiveVehicleCount,
+      kapasite: kpis.totalCapacity,
+    }),
+    [kpis],
+  );
+
+  const parkingLots = useMemo(
+    () =>
+      (parkingData?.parkingAreaSummaryTable ?? []).map((lot) => ({
+        ad: lot.parkingName,
+        kapasite: lot.capacity,
+        giris: lot.entryCount,
+        cikis: lot.exitCount,
+        ucretsiz: lot.freeCount,
+        gelir: lot.revenue,
+        doluluk: lot.occupancyRate,
+      })),
+    [parkingData],
+  );
+
+  const trafficChartData = useMemo(() => {
+    const monthly = parkingData?.monthlyEntryExitDistribution ?? [];
+
+    return {
+      labels: monthly.map((item) => item.month),
       datasets: [
         {
           label: 'Giriş',
-          data: monthlyGiris,
+          data: monthly.map((item) => item.entryCount),
           borderColor: '#10b981',
           backgroundColor: 'rgba(16,185,129,0.12)',
           fill: true,
@@ -68,7 +120,7 @@ function Parking() {
         },
         {
           label: 'Çıkış',
-          data: monthlyCikis,
+          data: monthly.map((item) => item.exitCount),
           borderColor: '#6366f1',
           backgroundColor: 'rgba(99,102,241,0.08)',
           fill: true,
@@ -77,9 +129,8 @@ function Parking() {
           borderWidth: 2.5,
         },
       ],
-    }),
-    [],
-  );
+    };
+  }, [parkingData]);
 
   const trafficChartOptions = useMemo(
     () => ({
@@ -114,13 +165,16 @@ function Parking() {
       labels: ['Ücretli', 'Ücretsiz'],
       datasets: [
         {
-          data: [kpis.todayUcretli, kpis.todayUcretsiz],
+          data: [
+            parkingData?.entryTypeDistribution?.paidEntryRatio ?? 0,
+            parkingData?.entryTypeDistribution?.freeEntryRatio ?? 0,
+          ],
           backgroundColor: ['#10b981', '#06b6d4'],
           borderWidth: 0,
         },
       ],
     }),
-    [kpis.todayUcretli, kpis.todayUcretsiz],
+    [parkingData],
   );
 
   const passChartOptions = useMemo(
@@ -136,15 +190,13 @@ function Parking() {
         tooltip: {
           callbacks: {
             label(ctx) {
-              const total = kpis.todayGiris || 1;
-              const pct = ((ctx.parsed / total) * 100).toFixed(1);
-              return ` ${ctx.label}: ${ctx.parsed.toLocaleString('tr-TR')} (%${pct})`;
+              return ` ${ctx.label}: %${Number(ctx.parsed).toLocaleString('tr-TR')}`;
             },
           },
         },
       },
     }),
-    [kpis.todayGiris],
+    [],
   );
 
   const handleExport = () => {
@@ -156,7 +208,6 @@ function Parking() {
         'Çıkış',
         'Ücretsiz',
         'Gelir (₺)',
-        'Dolu',
         'Doluluk %',
       ],
       ...parkingLots.map((o) => [
@@ -166,8 +217,7 @@ function Parking() {
         o.cikis,
         o.ucretsiz,
         o.gelir,
-        o.dolu,
-        `${getOccupancyPct(o)}%`,
+        `${o.doluluk}%`,
       ]),
     ];
     const bom = '\uFEFF';
@@ -250,9 +300,13 @@ function Parking() {
       <div className="otopark-type-row">
         {TYPE_CARD_CONFIG.map((card) => {
           const value = typeCardValues[card.key];
-          const pct = Math.round(
-            (value / Math.max(kpis.todayGiris, value, 1)) * 100,
-          );
+          const pctMap = {
+            ucretli: kpis.paidEntryRatio,
+            ucretsiz: kpis.freeEntryRatio,
+            dolu: kpis.currentActiveVehicleRatio,
+            kapasite: kpis.totalCapacityRatio,
+          };
+          const pct = pctMap[card.key] ?? 0;
 
           return (
             <div
@@ -349,7 +403,7 @@ function Parking() {
             </thead>
             <tbody>
               {parkingLots.map((lot) => {
-                const pct = getOccupancyPct(lot);
+                const pct = Number(lot.doluluk ?? 0);
                 const barClass = getOccupancyBarClass(pct);
 
                 return (

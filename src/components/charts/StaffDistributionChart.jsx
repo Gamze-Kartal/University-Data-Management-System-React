@@ -2,28 +2,25 @@ import { useMemo } from 'react';
 import { ArcElement, Chart as ChartJS, Legend, Tooltip } from 'chart.js';
 import { Doughnut } from 'react-chartjs-2';
 import ChartCard from './ChartCard';
-import { staffDistributionChartData } from '../../data/dashboardData';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
 const TEXT_COLOR = '#525f7f';
 
-function StaffDistributionChart() {
-  const { title, subtitle, labels, values, colors } = staffDistributionChartData;
-
+function StaffDistributionChart({ dataItems = [] }) {
   const data = useMemo(
     () => ({
-      labels,
+      labels: dataItems.map((item) => item.personnelType),
       datasets: [
         {
-          data: values,
-          backgroundColor: colors,
+          data: dataItems.map((item) => item.personnelCount),
+          backgroundColor: ['#5e72e4', '#2dce89', '#f5365c'],
           borderWidth: 3,
           borderColor: '#ffffff',
         },
       ],
     }),
-    [labels, values, colors]
+    [dataItems],
   );
 
   const options = useMemo(
@@ -58,13 +55,13 @@ function StaffDistributionChart() {
         },
       },
     }),
-    []
+    [],
   );
 
   return (
     <ChartCard
-      title={title}
-      subtitle={subtitle}
+      title="Personel Dağılımı"
+      subtitle="Personel türlerine göre dağılım"
       icon="fa-solid fa-chart-pie"
     >
       <div className="chart-card__canvas--donut">

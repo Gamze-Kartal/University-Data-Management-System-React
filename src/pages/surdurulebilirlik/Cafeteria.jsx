@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   BarElement,
   CategoryScale,
@@ -13,18 +13,12 @@ import {
 import { Bar, Line } from 'react-chartjs-2';
 import {
   AVAILABLE_YEARS,
-  dailyBreakdown,
   DEFAULT_YEAR,
   fmt,
   fmtNum,
-  getCafeteriaKpis,
-  getMonthlyTableRows,
-  getTodayTotal,
   INCOME_BAR_COLORS,
-  MONTHS_SHORT,
-  monthlyByYear,
-  yearlyIncome,
 } from '../../data/cafeteriaData';
+import { getDiningDashboard } from '../../services/diningApi';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import '../../styles/student-widgets.css';
 import './Cafeteria.css';
@@ -51,18 +45,91 @@ const GRID_COLOR = 'rgba(0, 0, 0, 0.06)';
  */
 function Cafeteria() {
   const [selectedYear, setSelectedYear] = useState(DEFAULT_YEAR);
+  const [dashboardData, setDashboardData] = useState(null);
 
-  const todayTotal = useMemo(() => getTodayTotal(), []);
-  const kpis = useMemo(() => getCafeteriaKpis(selectedYear), [selectedYear]);
-  const tableRows = useMemo(() => getMonthlyTableRows(selectedYear), [selectedYear]);
+  useEffect(() => {
+    const fetchDiningDashboard = async () => {
+      try {
+        const data = await getDiningDashboard();
+        setDashboardData(data);
+        console.log('Yemekhane dashboard API cevabı:', data);
+      } catch (error) {
+        console.error('Yemekhane API hatası:', error);
+      }
+    };
 
-  const monthlyChartData = useMemo(
+    fetchDiningDashboard();
+  }, []);
+
+  const todayTotal = dashboardData?.dailyEntryCount ?? 0;
+
+  const kpis = useMemo(
     () => ({
-      labels: MONTHS_SHORT,
+      monthPass: dashboardData?.monthlyTotalEntryCount ?? 0,
+      yearIncome: dashboardData?.yearlyRevenue ?? 0,
+      avgDaily: dashboardData?.averageDailyEntryCount ?? 0,
+    }),
+    [dashboardData],
+  );
+
+  const tableRows = useMemo(
+    () =>
+      (dashboardData?.monthlyEntryRevenueTable ?? []).map((row, index) => ({
+        month: row.monthName,
+        monthIndex: index,
+        year: row.year,
+        pass: row.totalEntryCount,
+        avg: row.averageDailyEntryCount,
+        income: row.estimatedRevenue,
+      })),
+    [dashboardData],
+  );
+
+  const meal = dashboardData?.mealPersonEntryDistribution;
+
+  const dailyBreakdown = useMemo(
+    () => [
+      {
+        label: 'Kahvaltı',
+        count: meal?.breakfastEntryCount ?? 0,
+        ratio: meal?.breakfastRatio ?? 0,
+        color: '#f59e0b',
+        icon: 'fa-mug-hot',
+      },
+      {
+        label: 'Öğle',
+        count: meal?.lunchEntryCount ?? 0,
+        ratio: meal?.lunchRatio ?? 0,
+        color: '#10b981',
+        icon: 'fa-sun',
+      },
+      {
+        label: 'Akşam',
+        count: meal?.dinnerEntryCount ?? 0,
+        ratio: meal?.dinnerRatio ?? 0,
+        color: '#6366f1',
+        icon: 'fa-moon',
+      },
+      {
+        label: 'Personel',
+        count: meal?.staffEntryCount ?? 0,
+        ratio: meal?.staffRatio ?? 0,
+        color: '#06b6d4',
+        icon: 'fa-user-tie',
+      },
+    ],
+    [meal],
+  );
+
+  const monthlyChartData = useMemo(() => {
+    const entries = dashboardData?.entriesByMonth ?? [];
+
+    return {
+      labels: entries.map((item) => item.month),
       datasets: [
         {
           label: 'Geçiş Sayısı',
-          data: monthlyByYear[selectedYear] || [],
+          data: entries.map((item) => item.entryCount),
           borderColor: '#f59e0b',
           backgroundColor: 'rgba(245,158,11,0.15)',
           fill: true,
@@ -72,9 +139,8 @@ function Cafeteria() {
           borderWidth: 2.5,
         },
       ],
-    }),
-    [selectedYear],
-  );
+    };
+  }, [dashboardData]);
 
   const monthlyChartOptions = useMemo(
     () => ({
@@ -110,23 +176,24 @@ function Cafeteria() {
     [],
   );
 
-  const yearlyIncomeChartData = useMemo(
-    () => ({
-      labels: yearlyIncome.map((y) => String(y.year)),
+  const yearlyIncomeChartData = useMemo(() => {
+    const revenue = dashboardData?.revenueByYear ?? [];
+
+    return {
+      labels: revenue.map((item) => String(item.year)),
       datasets: [
         {
           label: 'Gelir (₺)',
-          data: yearlyIncome.map((y) => y.income),
-          backgroundColor: yearlyIncome.map(
+          data: revenue.map((item) => item.revenueAmount),
+          backgroundColor: revenue.map(
             (_, i) => INCOME_BAR_COLORS[i % INCOME_BAR_COLORS.length],
           ),
           borderRadius: 8,
           borderSkipped: false,
         },
       ],
-    }),
-    [],
-  );
+    };
+  }, [dashboardData]);
 
   const yearlyIncomeChartOptions = useMemo(
     () => ({
@@ -246,7 +313,7 @@ function Cafeteria() {
 
       <div className="daily-pass-row">
         {dailyBreakdown.map((d) => {
-          const pct = Math.round((d.count / todayTotal) * 100);
+          const pct = d.ratio;
           return (
             <div
               key={d.label}

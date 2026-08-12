@@ -2,28 +2,25 @@ import { useMemo } from 'react';
 import { ArcElement, Chart as ChartJS, Legend, Tooltip } from 'chart.js';
 import { Doughnut } from 'react-chartjs-2';
 import ChartCard from './ChartCard';
-import { educationLevelChartData } from '../../data/dashboardData';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
 const TEXT_COLOR = '#525f7f';
 
-function EducationLevelChart() {
-  const { title, subtitle, labels, values, colors } = educationLevelChartData;
-
+function EducationLevelChart({ dataItems = [] }) {
   const data = useMemo(
     () => ({
-      labels,
+      labels: dataItems.map((item) => item.levelOfEducation),
       datasets: [
         {
-          data: values,
-          backgroundColor: colors,
+          data: dataItems.map((item) => item.studentCount),
+          backgroundColor: ['#11cdef', '#5e72e4', '#2dce89', '#fb6340'],
           borderWidth: 3,
           borderColor: '#ffffff',
         },
       ],
     }),
-    [labels, values, colors]
+    [dataItems],
   );
 
   const options = useMemo(
@@ -53,20 +50,22 @@ function EducationLevelChart() {
           callbacks: {
             label(context) {
               const total = context.dataset.data.reduce((a, b) => a + b, 0);
-              const percentage = Math.round((context.parsed / total) * 100);
+              const percentage = total
+                ? Math.round((context.parsed / total) * 100)
+                : 0;
               return ` ${context.label}: ${context.parsed.toLocaleString('tr-TR')} Öğrenci (%${percentage})`;
             },
           },
         },
       },
     }),
-    []
+    [],
   );
 
   return (
     <ChartCard
-      title={title}
-      subtitle={subtitle}
+      title="Öğrenim Düzeyi Dağılımı"
+      subtitle="Öğrencilerin eğitim seviyelerine göre dağılımı"
       icon="fa-solid fa-chart-pie"
     >
       <div className="chart-card__canvas--donut">

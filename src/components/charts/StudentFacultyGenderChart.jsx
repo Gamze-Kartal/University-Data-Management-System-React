@@ -8,37 +8,33 @@ import {
   Tooltip,
 } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
-import { genderByFacultyChart } from '../../data/studentOverviewData';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
 ChartJS.defaults.color = '#6b7280';
 ChartJS.defaults.font.family = 'Helvetica, Arial, sans-serif';
 
-function StudentFacultyGenderChart() {
-  const { title, subtitle, labels, female, male, femaleColor, maleColor } =
-    genderByFacultyChart;
-
+function StudentFacultyGenderChart({ facultyData = [] }) {
   const data = useMemo(
     () => ({
-      labels,
+      labels: facultyData.map((item) => item.facultyName),
       datasets: [
         {
           label: 'Kadın',
-          data: female,
-          backgroundColor: femaleColor,
+          data: facultyData.map((item) => item.femaleStudentCount ?? 0),
+          backgroundColor: '#7c72e8',
           borderRadius: 6,
           maxBarThickness: 28,
         },
         {
           label: 'Erkek',
-          data: male,
-          backgroundColor: maleColor,
+          data: facultyData.map((item) => item.maleStudentCount ?? 0),
+          backgroundColor: '#3b82f6',
           borderRadius: 6,
           maxBarThickness: 28,
         },
       ],
     }),
-    [labels, female, male, femaleColor, maleColor]
+    [facultyData],
   );
 
   const options = useMemo(
@@ -63,17 +59,18 @@ function StudentFacultyGenderChart() {
         },
       },
     }),
-    []
+    [],
   );
 
   return (
     <article className="card">
       <header className="card-head">
         <div>
-          <h2>{title}</h2>
-          <p>{subtitle}</p>
+          <h2>Fakülteye Göre Cinsiyet</h2>
+          <p>Kadın–erkek karşılaştırma</p>
         </div>
       </header>
+
       <div className="chart-box chart-box--sm">
         <Bar data={data} options={options} />
       </div>

@@ -288,36 +288,50 @@
 }
 
 .fac-module .table-responsive {
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .fac-module .faculty-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
 .fac-module .faculty-table thead {
-  background-color: var(--bg-primary);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--table-header-bg, #f6f9fc);
 }
 
+.fac-module .faculty-table thead th,
 .fac-module .faculty-table th {
-  padding: 16px;
+  padding: var(--table-cell-padding, 16px);
   text-align: left;
-  font-size: 13px;
+  font-size: 0.6875rem;
   font-weight: 700;
-  color: var(--text-muted);
-  border-bottom: 1px solid var(--border-color);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--table-header-color, #525f7f);
+  background: var(--table-header-bg, #f6f9fc);
+  background-clip: padding-box;
+  border-bottom: 1px solid var(--table-row-border, #e9ecef);
+  white-space: nowrap;
 }
 
 .fac-module .faculty-table td {
-  padding: 16px;
+  padding: var(--table-cell-padding, 16px);
   font-size: 13px;
-  color: var(--text-main);
-  border-bottom: 1px solid var(--border-color);
+  color: var(--text-main, #32325d);
+  background: var(--white, #ffffff);
+  border-bottom: 1px solid var(--table-row-border, #e9ecef);
 }
 
-.fac-module .faculty-table tbody tr:hover {
-  background-color: var(--bg-card-hover);
+.fac-module .faculty-table tbody tr:hover td {
+  background-color: var(--table-row-hover, #f6f9fc);
 }
 
 .fac-module .fac-rate {

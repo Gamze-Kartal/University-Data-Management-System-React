@@ -220,13 +220,6 @@ export const faculties = [
   },
 ];
 
-export const successTrend = {
-  years: ['2021', '2022', '2023', '2024', '2025'],
-  graduates: [4820, 5010, 5180, 5360, 5580],
-  avgGpa: [3.02, 3.05, 3.08, 3.11, 3.14],
-  academics: [1280, 1310, 1350, 1380, 1420],
-};
-
 /** Kaynak HTML’de sabit; JS güncellemez */
 export const ACTIVE_RESEARCH_PROJECTS = 212;
 

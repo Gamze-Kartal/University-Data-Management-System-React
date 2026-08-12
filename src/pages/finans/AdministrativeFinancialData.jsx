@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArcElement,
   Chart as ChartJS,
@@ -6,17 +6,21 @@ import {
   Tooltip,
 } from 'chart.js';
 import { Doughnut } from 'react-chartjs-2';
+import HeaderYearSelect from '../../components/headers/HeaderYearSelect';
+import {
+  getSelectedYear,
+  getDebtReceivablesSummary,
+  getDebtDistribution,
+  getReceivableDistribution,
+  getDebtReceivableItems,
+  exportDebtReceivables,
+} from '../../services/financeApi';
 import {
   ADMIN_FINANCE_YEARS,
   ALACAK_CHART_COLORS,
-  allRecords,
   BORC_CHART_COLORS,
-  filterRecords,
   fmt,
   formatDate,
-  getAlacakChartData,
-  getBorcChartData,
-  getKpis,
 } from '../../data/administrativeFinancialData';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import '../../styles/student-widgets.css';
@@ -51,47 +55,111 @@ function AdministrativeFinancialData() {
   const isDark = useIsDarkTheme();
   const textColor = isDark ? '#94a3b8' : '#6b7280';
 
-  const [selectedYear, setSelectedYear] = useState(2026);
+  const [selectedYear, setSelectedYear] = useState(() => {
+    const savedYear = localStorage.getItem('administrativeFinanceSelectedYear');
+    return savedYear ? Number(savedYear) : '';
+  });
+  const [apiSelectedYear, setApiSelectedYear] = useState(null);
+  const [summary, setSummary] = useState(null);
+  const [debtDistribution, setDebtDistribution] = useState([]);
+  const [receivableDistribution, setReceivableDistribution] = useState([]);
+  const [items, setItems] = useState([]);
   const [filterDraft, setFilterDraft] = useState('');
   const [filterTip, setFilterTip] = useState('');
+  useEffect(() => {
+    if (selectedYear !== '') {
+      setApiSelectedYear(selectedYear);
+      return;
+    }
 
-  const kpis = useMemo(() => getKpis(selectedYear), [selectedYear]);
-  const borcChart = useMemo(() => getBorcChartData(selectedYear), [selectedYear]);
-  const alacakChart = useMemo(() => getAlacakChartData(selectedYear), [selectedYear]);
+    const fetchDefaultYear = async () => {
+      try {
+        const yearData = await getSelectedYear();
 
-  const filteredRecords = useMemo(
-    () => filterRecords(allRecords(selectedYear), filterTip),
-    [selectedYear, filterTip],
-  );
+        setSelectedYear(yearData.selectedYear);
+        setApiSelectedYear(yearData.selectedYear);
+        localStorage.setItem(
+          'administrativeFinanceSelectedYear',
+          String(yearData.selectedYear),
+        );
+
+        console.log('Varsayılan yıl API cevabı:', yearData);
+      } catch (error) {
+        console.error('Yıl API hatası:', error);
+      }
+    };
+
+    fetchDefaultYear();
+  }, []);
+
+  useEffect(() => {
+    if (selectedYear === '') {
+      return;
+    }
+
+    const fetchFinanceData = async () => {
+      try {
+        const summaryData = await getDebtReceivablesSummary(selectedYear);
+        setSummary(summaryData);
+
+        const debtData = await getDebtDistribution(selectedYear);
+        setDebtDistribution(debtData);
+
+        const receivableData = await getReceivableDistribution(selectedYear);
+        setReceivableDistribution(receivableData);
+
+        const itemsData = await getDebtReceivableItems(selectedYear);
+        setItems(itemsData);
+
+        console.log('Seçilen yıl:', selectedYear);
+        console.log('Summary API cevabı:', summaryData);
+        console.log('Borç dağılımı API cevabı:', debtData);
+        console.log('Alacak dağılımı API cevabı:', receivableData);
+        console.log('Borç ve alacak listesi API cevabı:', itemsData);
+      } catch (error) {
+        console.error('Finans API hatası:', error);
+      }
+    };
+
+    fetchFinanceData();
+  }, [selectedYear]);
+
+  const filteredRecords = useMemo(() => {
+    if (!filterTip) {
+      return items;
+    }
+
+    return items.filter((item) => item.type === filterTip);
+  }, [items, filterTip]);
 
   const borcChartData = useMemo(
     () => ({
-      labels: borcChart.labels,
+      labels: debtDistribution.map((item) => item.debtCategory),
       datasets: [
         {
-          data: borcChart.values,
+          data: debtDistribution.map((item) => item.amount),
           backgroundColor: BORC_CHART_COLORS,
           borderWidth: 0,
           hoverOffset: 6,
         },
       ],
     }),
-    [borcChart],
+    [debtDistribution],
   );
 
   const alacakChartData = useMemo(
     () => ({
-      labels: alacakChart.labels,
+      labels: receivableDistribution.map((item) => item.receivableCategory),
       datasets: [
         {
-          data: alacakChart.values,
+          data: receivableDistribution.map((item) => item.amount),
           backgroundColor: ALACAK_CHART_COLORS,
           borderWidth: 0,
           hoverOffset: 6,
         },
       ],
     }),
-    [alacakChart],
+    [receivableDistribution],
   );
 
   const doughnutOptions = useMemo(
@@ -116,11 +184,16 @@ function AdministrativeFinancialData() {
     [textColor],
   );
 
-  const handleYearChange = (event) => {
-    setSelectedYear(Number(event.target.value));
+  const handleYearChange = useCallback((event) => {
+    const year = Number(event.target.value);
+
+    setSelectedYear(year);
+    setApiSelectedYear(year);
+    localStorage.setItem('administrativeFinanceSelectedYear', String(year));
+
     setFilterDraft('');
     setFilterTip('');
-  };
+  }, []);
 
   const handleApplyFilters = () => {
     setFilterTip(filterDraft);
@@ -131,46 +204,37 @@ function AdministrativeFinancialData() {
     setFilterTip('');
   };
 
-  const handleExport = () => {
-    const rows = [
-      ['Açıklama', 'Tip', 'Kategori', 'Tutar', 'Vade', 'Durum'],
-      ...filteredRecords.map((r) => [
-        r.ad,
-        r.tip,
-        r.kategori,
-        r.tutar,
-        formatDate(r.vade),
-        r.durum,
-      ]),
-    ];
-    const bom = '\uFEFF';
-    const csv = rows.map((row) => row.map((cell) => `"${cell}"`).join(',')).join('\n');
-    const blob = new Blob([bom + csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `idari-mali-${selectedYear}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+  const handleExport = async () => {
+    try {
+      const response = await exportDebtReceivables(selectedYear);
+
+      const contentDisposition = response.headers['content-disposition'];
+      const fileNameMatch = contentDisposition?.match(/filename="?([^"]+)"?/i);
+      const fileName = fileNameMatch?.[1] || `borc-alacak-${selectedYear || apiSelectedYear || 'veri'}.xlsx`;
+
+      const url = window.URL.createObjectURL(response.data);
+      const link = document.createElement('a');
+
+      link.href = url;
+      link.download = fileName;
+
+      document.body.appendChild(link);
+      link.click();
+
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Excel indirme hatası:', error);
+    }
   };
 
   return (
     <div className="finance-module administrative-finance-module">
-      <div className="page-header-section page-header-section--actions">
-        <select
-          className="form-control year-select"
-          id="yearSelect"
-          aria-label="Yıl seç"
-          value={String(selectedYear)}
-          onChange={handleYearChange}
-        >
-          {ADMIN_FINANCE_YEARS.map((year) => (
-            <option key={year} value={String(year)}>
-              {year}
-            </option>
-          ))}
-        </select>
-      </div>
+      <HeaderYearSelect
+        value={selectedYear}
+        options={ADMIN_FINANCE_YEARS}
+        onChange={handleYearChange}
+      />
 
       <section className="kpi-grid" aria-label="İdari mali özetler">
         <div className="kpi-card">
@@ -181,7 +245,7 @@ function AdministrativeFinancialData() {
             </div>
           </div>
           <div className="kpi-body">
-            <h3 className="kpi-value">{fmt(kpis.toplamBorc)}</h3>
+            <h3 className="kpi-value">{summary ? fmt(summary.totalDebt) : 'Yükleniyor...'}</h3>
             <div className="kpi-subtext">
               <span>Açık borç tutarı</span>
             </div>
@@ -196,7 +260,7 @@ function AdministrativeFinancialData() {
             </div>
           </div>
           <div className="kpi-body">
-            <h3 className="kpi-value">{fmt(kpis.toplamAlacak)}</h3>
+            <h3 className="kpi-value">{summary ? fmt(summary.totalReceivable) : 'Yükleniyor...'}</h3>
             <div className="kpi-subtext">
               <span>Açık alacak tutarı</span>
             </div>
@@ -211,7 +275,7 @@ function AdministrativeFinancialData() {
             </div>
           </div>
           <div className="kpi-body">
-            <h3 className="kpi-value">{fmt(kpis.net)}</h3>
+            <h3 className="kpi-value">{summary ? fmt(summary.netStatus) : 'Yükleniyor...'}</h3>
             <div className="kpi-subtext">
               <span>Alacak − Borç</span>
             </div>
@@ -226,7 +290,7 @@ function AdministrativeFinancialData() {
             </div>
           </div>
           <div className="kpi-body">
-            <h3 className="kpi-value">{String(kpis.kayitSayisi)}</h3>
+            <h3 className="kpi-value">{summary ? String(summary.recordCount) : 'Yükleniyor...'}</h3>
             <div className="kpi-subtext">
               <span>Borç + alacak kaydı</span>
             </div>
@@ -320,13 +384,13 @@ function AdministrativeFinancialData() {
                 </tr>
               ) : (
                 filteredRecords.map((r) => {
-                  const tipColor = r.tip === 'Borç' ? '#f59e0b' : '#10b981';
-                  const isOpen = r.durum === 'Açık';
+                  const tipColor = r.type === 'Borç' ? '#f59e0b' : '#10b981';
+                  const isOpen = r.status === 'Ödenmedi';
 
                   return (
-                    <tr key={`${r.ad}-${r.tip}-${r.vade}`}>
+                    <tr key={`${r.description}-${r.type}-${r.dueDate}`}>
                       <td>
-                        <strong>{r.ad}</strong>
+                        <strong>{r.description}</strong>
                       </td>
                       <td>
                         <span
@@ -336,15 +400,15 @@ function AdministrativeFinancialData() {
                             color: tipColor,
                           }}
                         >
-                          {r.tip}
+                          {r.type}
                         </span>
                       </td>
-                      <td>{r.kategori}</td>
-                      <td className="num">{fmt(r.tutar)}</td>
-                      <td>{formatDate(r.vade)}</td>
+                      <td>{r.category}</td>
+                      <td className="num">{fmt(r.amount)}</td>
+                      <td>{formatDate(r.dueDate)}</td>
                       <td>
                         <span className={`finans-status ${isOpen ? 'is-open' : 'is-done'}`}>
-                          {r.durum}
+                          {r.status}
                         </span>
                       </td>
                     </tr>
@@ -358,5 +422,4 @@ function AdministrativeFinancialData() {
     </div>
   );
 }
-
 export default AdministrativeFinancialData;

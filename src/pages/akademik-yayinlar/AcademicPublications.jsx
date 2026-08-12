@@ -12,17 +12,16 @@ import {
 import { Bar, Line } from 'react-chartjs-2';
 import FacultyPublicationModal from '../../components/modals/FacultyPublicationModal';
 import {
-  facultyPublications,
   fmt,
-  getRankedFacultiesByType,
-  getTypeTotals,
   publicationTypeMeta,
   publicationTypeOrder,
-  publicationYears,
-  rowTotal,
-  sum,
-  yearlyPublications,
 } from '../../data/academicPublicationsData';
+import {
+  getPublicationSummary,
+  getPublicationFaculties,
+  getPublicationFacultyDetail,
+  getPublicationTypeDetail,
+} from '../../services/publicationApi';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import './AcademicPublications.css';
 
@@ -40,6 +39,45 @@ const TEXT_COLOR = '#475569';
 const GRID_COLOR = 'rgba(0, 0, 0, 0.06)';
 const DETAIL_BAR_COLOR = '#2f3a48';
 const LABEL_COLOR = '#1e293b';
+
+const normalizeType = (type) =>
+  String(type ?? '')
+    .toLocaleLowerCase('tr-TR')
+    .replaceAll('ı', 'i')
+    .replaceAll('ş', 's')
+    .replaceAll('ğ', 'g')
+    .replaceAll('ü', 'u')
+    .replaceAll('ö', 'o')
+    .replaceAll('ç', 'c');
+
+const TYPE_FIELD_MAP = {
+  article: 'articleCount',
+  makale: 'articleCount',
+  book: 'bookCount',
+  kitap: 'bookCount',
+  proceeding: 'proceedingCount',
+  bildiri: 'proceedingCount',
+  project: 'projectCount',
+  proje: 'projectCount',
+  research: 'researchCount',
+  arastirma: 'researchCount',
+};
+
+const TYPE_API_MAP = {
+  article: 'ARTICLE',
+  makale: 'ARTICLE',
+  book: 'BOOK',
+  kitap: 'BOOK',
+  proceeding: 'PROCEEDING',
+  bildiri: 'PROCEEDING',
+  project: 'PROJECT',
+  proje: 'PROJECT',
+  research: 'RESEARCH',
+  arastirma: 'RESEARCH',
+};
+
+const getFieldForType = (type) => TYPE_FIELD_MAP[normalizeType(type)];
+const getApiType = (type) => TYPE_API_MAP[normalizeType(type)] ?? String(type).toUpperCase();
 
 const barValueLabelsPlugin = {
   id: 'pubBarValueLabels',
@@ -63,22 +101,84 @@ const barValueLabelsPlugin = {
 
 function AcademicPublications() {
   const [activeType, setActiveType] = useState(null);
+  const [summary, setSummary] = useState(null);
+  const [faculties, setFaculties] = useState([]);
+  const [typeDetail, setTypeDetail] = useState(null);
   const [selectedFaculty, setSelectedFaculty] = useState(null);
+  const [loadingFaculty, setLoadingFaculty] = useState(false);
   const detailPanelRef = useRef(null);
 
-  const typeTotals = useMemo(() => getTypeTotals(), []);
+  useEffect(() => {
+    const fetchOverview = async () => {
+      try {
+        const [summaryData, facultyData] = await Promise.all([
+          getPublicationSummary(),
+          getPublicationFaculties(),
+        ]);
+
+        setSummary(summaryData);
+        setFaculties(facultyData);
+
+        console.log('Yayın özeti API cevabı:', summaryData);
+        console.log('Fakülte yayınları API cevabı:', facultyData);
+      } catch (error) {
+        console.error('Akademik yayınlar API hatası:', error);
+      }
+    };
+
+    fetchOverview();
+  }, []);
+
+  useEffect(() => {
+    if (!activeType) {
+      setTypeDetail(null);
+      return;
+    }
+
+    const fetchTypeDetail = async () => {
+      try {
+        const data = await getPublicationTypeDetail(getApiType(activeType));
+        setTypeDetail(data);
+        console.log('Yayın türü detay API cevabı:', data);
+      } catch (error) {
+        console.error('Yayın türü detay API hatası:', error);
+      }
+    };
+
+    fetchTypeDetail();
+  }, [activeType]);
+
+  const typeTotals = useMemo(() => {
+    const totals = {};
+
+    publicationTypeOrder.forEach((type) => {
+      const field = getFieldForType(type);
+      totals[type] = field ? summary?.[field] ?? 0 : 0;
+    });
+
+    return totals;
+  }, [summary]);
+
+  const years = useMemo(
+    () => (summary?.publicationCountByYear ?? []).map((item) => item.year),
+    [summary],
+  );
+
   const showDetail = Boolean(activeType);
   const detailMeta = activeType ? publicationTypeMeta[activeType] : null;
-  const detailSeries = activeType ? yearlyPublications[activeType] : null;
 
   const overviewData = useMemo(
     () => ({
-      labels: publicationYears,
+      labels: years,
       datasets: publicationTypeOrder.map((type) => {
         const info = publicationTypeMeta[type];
+        const field = getFieldForType(type);
+
         return {
           label: info.title.toLocaleUpperCase('tr-TR'),
-          data: yearlyPublications[type],
+          data: (summary?.publicationCountByYear ?? []).map(
+            (item) => (field ? item[field] ?? 0 : 0),
+          ),
           borderColor: info.color,
           backgroundColor: info.color,
           tension: 0.25,
@@ -87,7 +187,7 @@ function AcademicPublications() {
         };
       }),
     }),
-    [],
+    [summary, years],
   );
 
   const overviewOptions = useMemo(
@@ -108,9 +208,8 @@ function AcademicPublications() {
         },
         y: {
           beginAtZero: true,
-          max: 1800,
           grid: { color: GRID_COLOR },
-          ticks: { color: TEXT_COLOR, stepSize: 200 },
+          ticks: { color: TEXT_COLOR },
         },
       },
     }),
@@ -118,33 +217,39 @@ function AcademicPublications() {
   );
 
   const detailKpis = useMemo(() => {
-    if (!detailSeries) return null;
+    if (!typeDetail) return null;
+
     return {
-      total: sum(detailSeries),
-      last: detailSeries[detailSeries.length - 1],
-      avg: Math.round(sum(detailSeries) / detailSeries.length),
+      total: typeDetail.totalPublicationCount ?? 0,
+      last: typeDetail.lastYearPublicationCount ?? 0,
+      avg: typeDetail.fiveYearAveragePublicationCount ?? 0,
     };
-  }, [detailSeries]);
+  }, [typeDetail]);
 
   const detailChartData = useMemo(() => {
-    if (!activeType || !detailMeta) return null;
-    const ranked = getRankedFacultiesByType(activeType);
+    if (!activeType || !detailMeta || !typeDetail) return null;
+
+    const ranked = [...(typeDetail.facultyDistribution ?? [])].sort(
+      (a, b) => b.publicationCount - a.publicationCount,
+    );
+
     return {
-      labels: ranked.map((r) => r.name),
+      labels: ranked.map((item) => item.facultyName),
       datasets: [
         {
           label: detailMeta.title,
-          data: ranked.map((r) => r.value),
+          data: ranked.map((item) => item.publicationCount),
           backgroundColor: DETAIL_BAR_COLOR,
           borderRadius: 2,
           maxBarThickness: 42,
         },
       ],
     };
-  }, [activeType, detailMeta]);
+  }, [activeType, detailMeta, typeDetail]);
 
   const detailChartOptions = useMemo(() => {
     if (!detailMeta) return null;
+
     return {
       responsive: true,
       maintainAspectRatio: false,
@@ -171,7 +276,7 @@ function AcademicPublications() {
         y: {
           beginAtZero: true,
           grid: { color: GRID_COLOR },
-          ticks: { color: TEXT_COLOR, stepSize: 100 },
+          ticks: { color: TEXT_COLOR },
         },
       },
     };
@@ -182,11 +287,39 @@ function AcademicPublications() {
     detailPanelRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [activeType]);
 
+  const handleFacultyDetail = async (faculty) => {
+    try {
+      setLoadingFaculty(true);
+
+      const data = await getPublicationFacultyDetail(faculty.facultyId);
+
+      setSelectedFaculty({
+        name: data.facultyName,
+        depts: (data.departmentList ?? []).map((department) => ({
+          name: department.departmentName,
+          makale: department.articleCount,
+          kitap: department.bookCount,
+          bildiri: department.proceedingCount,
+          proje: department.projectCount,
+          arastirma: department.researchCount,
+          total: department.totalPublicationCount,
+        })),
+      });
+
+      console.log('Fakülte detay API cevabı:', data);
+    } catch (error) {
+      console.error('Fakülte detay API hatası:', error);
+    } finally {
+      setLoadingFaculty(false);
+    }
+  };
+
   return (
     <div className="pub-module">
       <section className="pub-type-grid" aria-label="Yayın türleri">
         {publicationTypeOrder.map((type) => {
           const info = publicationTypeMeta[type];
+
           return (
             <button
               key={type}
@@ -215,6 +348,7 @@ function AcademicPublications() {
             >
               <i className="fa-solid fa-arrow-left" /> Tüm yayınlara dön
             </button>
+
             <div className="chart-card">
               <div className="chart-header">
                 <div>
@@ -225,6 +359,7 @@ function AcademicPublications() {
                   </p>
                 </div>
               </div>
+
               <div className="chart-container bar-container pub-detail-chart-box">
                 <Bar
                   data={detailChartData}
@@ -232,6 +367,7 @@ function AcademicPublications() {
                   plugins={[barValueLabelsPlugin]}
                 />
               </div>
+
               <div className="kpi-grid pub-detail-kpis">
                 <div className="kpi-card">
                   <div className="kpi-header">
@@ -241,14 +377,16 @@ function AcademicPublications() {
                     <h3 className="kpi-value">{fmt(detailKpis.total)}</h3>
                   </div>
                 </div>
+
                 <div className="kpi-card">
                   <div className="kpi-header">
-                    <span className="kpi-title">Son Yıl (2025)</span>
+                    <span className="kpi-title">Son Yıl</span>
                   </div>
                   <div className="kpi-body">
                     <h3 className="kpi-value">{fmt(detailKpis.last)}</h3>
                   </div>
                 </div>
+
                 <div className="kpi-card">
                   <div className="kpi-header">
                     <span className="kpi-title">5 Yıl Ortalaması</span>
@@ -273,12 +411,10 @@ function AcademicPublications() {
                     <i className="fa-solid fa-chart-line icon-title" /> Yıllara
                     Göre Yayın Sayıları
                   </h3>
-                  <p>
-                    2021–2025 yılları arasında makale, kitap, bildiri, proje ve
-                    araştırma sayıları
-                  </p>
+                  <p>Yıllara göre makale, kitap, bildiri, proje ve araştırma sayıları</p>
                 </div>
               </div>
+
               <div
                 className="chart-container bar-container"
                 style={{ height: 380 }}
@@ -294,6 +430,7 @@ function AcademicPublications() {
               Fakültelere Göre Yayın Dağılımı
             </h3>
             <p>Fakülte bazında yayın türleri, toplam ve detay</p>
+
             <div className="pub-table-wrap">
               <table className="pub-table">
                 <thead>
@@ -308,22 +445,26 @@ function AcademicPublications() {
                     <th>Detay</th>
                   </tr>
                 </thead>
+
                 <tbody>
-                  {facultyPublications.map((f) => (
-                    <tr key={f.name}>
-                      <td>{f.name}</td>
-                      <td>{fmt(f.makale)}</td>
-                      <td>{fmt(f.kitap)}</td>
-                      <td>{fmt(f.bildiri)}</td>
-                      <td>{fmt(f.proje)}</td>
-                      <td>{fmt(f.arastirma)}</td>
-                      <td className="total">{fmt(rowTotal(f))}</td>
+                  {faculties.map((faculty) => (
+                    <tr key={faculty.facultyId}>
+                      <td>{faculty.facultyName}</td>
+                      <td>{fmt(faculty.articleCount)}</td>
+                      <td>{fmt(faculty.bookCount)}</td>
+                      <td>{fmt(faculty.proceedingCount)}</td>
+                      <td>{fmt(faculty.projectCount)}</td>
+                      <td>{fmt(faculty.researchCount)}</td>
+                      <td className="total">
+                        {fmt(faculty.totalPublicationCount)}
+                      </td>
                       <td>
                         <button
                           type="button"
                           className="pub-view-btn"
                           title="Bölüm detayını gör"
-                          onClick={() => setSelectedFaculty(f)}
+                          disabled={loadingFaculty}
+                          onClick={() => handleFacultyDetail(faculty)}
                         >
                           <i className="fa-solid fa-eye" />
                         </button>
