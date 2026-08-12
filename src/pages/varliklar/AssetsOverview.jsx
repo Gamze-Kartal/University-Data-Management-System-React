@@ -1,4 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  getAssetsSummary,
+  getAssetsSquareMeter,
+  getAssetsRealEstates,
+  getAssetsLaboratories,
+  exportAssetsLaboratories,
+  getAssetsAreaDistribution,
+} from '../../config/tasinmazlarVeVarliklar';
 import {
   ArcElement,
   BarElement,
@@ -9,19 +17,13 @@ import {
   Tooltip,
 } from 'chart.js';
 import { Bar, Doughnut } from 'react-chartjs-2';
-import {
-  filterLaboratories,
-  fmt,
-  fmtM2,
-  getAssetKpis,
+import { filterLaboratories, 
+  fmt, 
+  fmtM2, 
   getFacultyOptions,
-  getMetrekareTotal,
-  getTasinmazByTur,
-  kampusAlan,
-  metrekareKullanim,
-  tasinmazlar,
-  TUR_COLORS,
-} from '../../data/assetsData';
+  metrekareKullanim, 
+  tasinmazlar, 
+  TUR_COLORS, } from '../../data/assetsData';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import '../../styles/student-widgets.css';
 import './Assets.css';
@@ -41,6 +43,8 @@ ChartJS.defaults.font.family = 'Helvetica, Arial, sans-serif';
 const TEXT_COLOR = '#6b7280';
 const GRID_COLOR = 'rgba(0, 0, 0, 0.06)';
 
+
+
 /**
  * Varlıklar — kaynak: varliklar.html + varliklar.js
  */
@@ -48,28 +52,138 @@ function AssetsOverview() {
   const [facultyDraft, setFacultyDraft] = useState('');
   const [facultyFilter, setFacultyFilter] = useState('');
 
-  const kpis = useMemo(() => getAssetKpis(), []);
-  const byTur = useMemo(() => getTasinmazByTur(), []);
-  const facultyOptions = useMemo(() => getFacultyOptions(), []);
-  const filteredLabs = useMemo(
-    () => filterLaboratories(facultyFilter),
-    [facultyFilter],
+  const [kpis, setKpis] = useState({
+    tasinmazSayisi: 0,
+    toplamKapali: 0,
+    toplamAcik: 0,
+    aktifLab: 0,
+  });
+
+  const [squareMeterData, setSquareMeterData] = useState([]);
+
+  useEffect(() => {
+  getAssetsSummary()
+    .then((data) => {
+      setKpis({
+        tasinmazSayisi: data.totalRealEstateCount,
+        toplamKapali: data.totalIndoorArea,
+        toplamAcik: data.totalOutdoorArea,
+        aktifLab: data.activeLaboratoryCount,
+      });
+    })
+    .catch((error) => {
+      console.error('Varlık özeti alınamadı:', error);
+    });
+}, []);
+
+useEffect(() => {
+  getAssetsSquareMeter()
+    .then((data) => {
+      setSquareMeterData(data);
+    })
+    .catch((error) => {
+      console.error('Metrekare verileri alınamadı:', error);
+    });
+}, []);
+
+const [realEstates, setRealEstates] = useState([]);
+
+const [realEstateCounts, setRealEstateCounts] = useState({
+  research: 0,
+  education: 0,
+  sports: 0,
+  culture: 0,
+  housing: 0,
+  warehouse: 0,
+});
+
+const [laboratories, setLaboratories] = useState([]);
+const [facultyList, setFacultyList] = useState([]);
+
+const [areaDistribution, setAreaDistribution] = useState({
+  totalOutdoorArea: 0,
+  totalIndoorArea: 0,
+  areaDistributionByCampus: [],
+});
+
+useEffect(() => {
+  getAssetsRealEstates()
+    .then((data) => {
+      setRealEstates(data.realEstateList);
+
+      setRealEstateCounts({
+        research: data.researchRealEstateCount,
+        education: data.educationRealEstateCount,
+        sports: data.sportsRealEstateCount,
+        culture: data.cultureRealEstateCount,
+        housing: data.housingRealEstateCount,
+        warehouse: data.warehouseRealEstateCount,
+      });
+    })
+    .catch((error) => {
+      console.error('Taşınmaz verileri alınamadı:', error);
+    });
+}, []);
+
+useEffect(() => {
+  getAssetsLaboratories()
+    .then((data) => {
+      setLaboratories(data.laboratoryList);
+      setFacultyList(data.facultyList);
+    })
+    .catch((error) => {
+      console.error('Laboratuvar verileri alınamadı:', error);
+    });
+}, []);
+
+useEffect(() => {
+  getAssetsAreaDistribution()
+    .then((data) => {
+      setAreaDistribution(data);
+    })
+    .catch((error) => {
+      console.error('Alan dağılımı alınamadı:', error);
+    });
+}, []);
+  
+  const facultyOptions = useMemo(
+    () => facultyList.map((faculty) => faculty.facultyName),
+    [facultyList],
   );
-  const totalM2 = useMemo(() => getMetrekareTotal(), []);
+  const filteredLabs = useMemo(() => {
+  if (!facultyFilter) {
+    return laboratories;
+  }
+
+  return laboratories.filter(
+    (lab) => lab.facultyName === facultyFilter,
+  );
+}, [laboratories, facultyFilter]);
+  const totalM2 = useMemo(
+  () =>
+    squareMeterData.reduce(
+      (total, item) => total + Number(item.areaAmount || 0),
+      0,
+    ),
+  [squareMeterData],
+);
 
   const alanPieData = useMemo(
     () => ({
       labels: ['Kapalı Alan', 'Açık Alan'],
       datasets: [
         {
-          data: [kpis.toplamKapali, kpis.toplamAcik],
+          data: [
+            areaDistribution.totalIndoorArea,
+            areaDistribution.totalOutdoorArea,
+          ],
           backgroundColor: ['#f59e0b', '#10b981'],
           borderWidth: 0,
           hoverOffset: 6,
         },
       ],
     }),
-    [kpis],
+    [areaDistribution],
   );
 
   const alanPieOptions = useMemo(
@@ -95,27 +209,33 @@ function AssetsOverview() {
   );
 
   const kampusBarData = useMemo(
-    () => ({
-      labels: kampusAlan.map((item) => item.kampus),
-      datasets: [
-        {
-          label: 'Kapalı (m²)',
-          data: kampusAlan.map((item) => item.kapali),
-          backgroundColor: 'rgba(245,158,11,0.8)',
-          borderRadius: 6,
-          borderSkipped: false,
-        },
-        {
-          label: 'Açık (m²)',
-          data: kampusAlan.map((item) => item.acik),
-          backgroundColor: 'rgba(16,185,129,0.8)',
-          borderRadius: 6,
-          borderSkipped: false,
-        },
-      ],
-    }),
-    [],
-  );
+  () => ({
+    labels: areaDistribution.areaDistributionByCampus.map(
+      (item) => item.campusName,
+    ),
+    datasets: [
+      {
+        label: 'Kapalı (m²)',
+        data: areaDistribution.areaDistributionByCampus.map(
+          (item) => item.indoorArea,
+        ),
+        backgroundColor: 'rgba(245,158,11,0.8)',
+        borderRadius: 6,
+        borderSkipped: false,
+      },
+      {
+        label: 'Açık (m²)',
+        data: areaDistribution.areaDistributionByCampus.map(
+          (item) => item.outdoorArea,
+        ),
+        backgroundColor: 'rgba(16,185,129,0.8)',
+        borderRadius: 6,
+        borderSkipped: false,
+      },
+    ],
+  }),
+  [areaDistribution],
+);
 
   const kampusBarOptions = useMemo(
     () => ({
@@ -145,20 +265,26 @@ function AssetsOverview() {
   );
 
   const metrekareBarData = useMemo(
-    () => ({
-      labels: metrekareKullanim.map((item) => item.ad),
-      datasets: [
-        {
-          label: 'Alan (m²)',
-          data: metrekareKullanim.map((item) => item.m2),
-          backgroundColor: metrekareKullanim.map((item) => item.color),
-          borderRadius: 8,
-          borderSkipped: false,
-        },
-      ],
-    }),
-    [],
-  );
+  () => ({
+    labels: squareMeterData.map((item) => item.areaType),
+    datasets: [
+      {
+        label: 'Alan (m²)',
+        data: squareMeterData.map((item) => item.areaAmount),
+        backgroundColor: squareMeterData.map((item) => {
+          const oldItem = metrekareKullanim.find(
+            (old) => old.ad === item.areaType,
+          );
+
+          return oldItem?.color;
+        }),
+        borderRadius: 8,
+        borderSkipped: false,
+      },
+    ],
+  }),
+  [squareMeterData],
+);
 
   const metrekareBarOptions = useMemo(
     () => ({
@@ -185,26 +311,24 @@ function AssetsOverview() {
     [],
   );
 
-  const handleExportLabs = () => {
-    const rows = [
-      ['Laboratuvar Adı', 'Fakülte', 'Kapasite', 'Alan (m²)', 'Durum'],
-      ...filteredLabs.map((lab) => [
-        lab.ad,
-        lab.fakulte,
-        lab.kapasite,
-        lab.alan,
-        lab.durum,
-      ]),
-    ];
-    const bom = '\uFEFF';
-    const csv = rows.map((row) => row.map((cell) => `"${cell}"`).join(',')).join('\n');
-    const blob = new Blob([bom + csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'laboratuvar-verileri.csv';
-    link.click();
-    URL.revokeObjectURL(url);
+  const handleExportLabs = async () => {
+    try {
+      const blob = await exportAssetsLaboratories();
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+
+      link.href = url;
+      link.download = 'laboratuvar-verileri.xlsx';
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Laboratuvar Excel dosyası alınamadı:', error);
+    }
   };
 
   return (
@@ -282,19 +406,65 @@ function AssetsOverview() {
           </div>
         </div>
         <div className="varlik-summary-row">
-          {Object.entries(byTur).map(([tur, count]) => {
-            const color = TUR_COLORS[tur] || '#6366f1';
-            return (
-              <div
-                key={tur}
-                className="varlik-mini-card"
-                style={{ '--v-color': color }}
-              >
-                <span className="varlik-mini-label">{tur}</span>
-                <span className="varlik-mini-value">{count}</span>
-              </div>
-            );
-          })}
+          <div
+            className="varlik-mini-card"
+            style={{ '--v-color': TUR_COLORS.Eğitim || '#6366f1' }}
+          >
+            <span className="varlik-mini-label">Eğitim</span>
+            <span className="varlik-mini-value">
+              {realEstateCounts.education}
+            </span>
+          </div>
+
+          <div
+            className="varlik-mini-card"
+            style={{ '--v-color': TUR_COLORS.Kültür || '#6366f1' }}
+          >
+            <span className="varlik-mini-label">Kültür</span>
+            <span className="varlik-mini-value">
+              {realEstateCounts.culture}
+            </span>
+          </div>
+
+          <div
+            className="varlik-mini-card"
+            style={{ '--v-color': TUR_COLORS.Spor || '#6366f1' }}
+          >
+            <span className="varlik-mini-label">Spor</span>
+            <span className="varlik-mini-value">
+              {realEstateCounts.sports}
+            </span>
+          </div>
+
+          <div
+            className="varlik-mini-card"
+            style={{ '--v-color': TUR_COLORS.Konut || '#6366f1' }}
+          >
+            <span className="varlik-mini-label">Konut</span>
+            <span className="varlik-mini-value">
+              {realEstateCounts.housing}
+            </span>
+          </div>
+
+          <div
+            className="varlik-mini-card"
+            style={{ '--v-color': TUR_COLORS.Araştırma || '#6366f1' }}
+          >
+            <span className="varlik-mini-label">Araştırma</span>
+            <span className="varlik-mini-value">
+              {realEstateCounts.research}
+            </span>
+          </div>
+
+          <div
+            className="varlik-mini-card"
+            style={{ '--v-color': TUR_COLORS.Depo || '#6366f1' }}
+          >
+            <span className="varlik-mini-label">Depo</span>
+            <span className="varlik-mini-value">
+              {realEstateCounts.warehouse}
+            </span>
+          </div>
         </div>
         <div className="varlik-table-wrap">
           <table className="varlik-table">
@@ -308,13 +478,15 @@ function AssetsOverview() {
               </tr>
             </thead>
             <tbody>
-              {tasinmazlar.map((item) => {
-                const color = TUR_COLORS[item.tur] || '#6366f1';
+              {realEstates.map((item) => {
+                const color = TUR_COLORS[item.type] || '#6366f1';
+
                 return (
-                  <tr key={item.ad}>
+                  <tr key={item.realEstateName}>
                     <td>
-                      <strong>{item.ad}</strong>
+                      <strong>{item.realEstateName}</strong>
                     </td>
+
                     <td>
                       <span
                         className="varlik-badge"
@@ -323,18 +495,21 @@ function AssetsOverview() {
                           color,
                         }}
                       >
-                        {item.tur}
+                        {item.type}
                       </span>
                     </td>
-                    <td>{item.kampus}</td>
-                    <td className="num">{fmt(item.alan)}</td>
+
+                    <td>{item.campusName}</td>
+
+                    <td className="num">{fmt(item.area)}</td>
+
                     <td>
                       <span
                         className={`varlik-status ${
-                          item.durum === 'Aktif' ? 'is-active' : 'is-maint'
+                          item.status === 'Aktif' ? 'is-active' : 'is-maint'
                         }`}
                       >
-                        {item.durum}
+                        {item.status}
                       </span>
                     </td>
                   </tr>
@@ -376,34 +551,37 @@ function AssetsOverview() {
           </div>
         </div>
         <div className="varlik-type-row">
-          {metrekareKullanim.map((item) => {
-            const pct = Math.round((item.m2 / totalM2) * 100);
+          {squareMeterData.map((item) => {
+            const pct = item.percentageShare;
+            const oldItem = metrekareKullanim.find(
+              (old) => old.ad === item.areaType,
+            );
             return (
               <div
                 key={item.ad}
                 className="varlik-type-card"
-                style={{ '--v-color': item.color }}
+                style={{ '--v-color': oldItem?.color }}
               >
                 <div className="varlik-type-head">
                   <span
                     className="varlik-type-ico"
                     style={{
-                      background: `${item.color}22`,
-                      color: item.color,
+                      background: `${oldItem?.color}22`,
+                      color: oldItem?.color,
                     }}
                   >
                     <i className="fa-solid fa-ruler-combined" />
                   </span>
                   <div>
-                    <h3 className="varlik-type-title">{item.ad}</h3>
+                    <h3 className="varlik-type-title">{item.areaType}</h3>
                     <p className="varlik-type-sub">{pct}% pay</p>
                   </div>
                 </div>
-                <p className="varlik-type-value">{fmtM2(item.m2)}</p>
+                <p className="varlik-type-value">{fmtM2(item.areaAmount)}</p>
                 <div className="varlik-progress-track">
                   <div
                     className="varlik-progress-bar"
-                    style={{ width: `${pct}%`, background: item.color }}
+                    style={{ width: `${pct}%`, background: oldItem?.color }}
                   />
                 </div>
               </div>
@@ -487,20 +665,20 @@ function AssetsOverview() {
                 </tr>
               ) : (
                 filteredLabs.map((lab) => (
-                  <tr key={`${lab.ad}-${lab.fakulte}`}>
+                  <tr key={`${lab.laboratoryName}-${lab.facultyName}`}>
                     <td>
-                      <strong>{lab.ad}</strong>
+                      <strong>{lab.laboratoryName}</strong>
                     </td>
-                    <td>{lab.fakulte}</td>
-                    <td className="num">{lab.kapasite}</td>
-                    <td className="num">{fmt(lab.alan)}</td>
+                    <td>{lab.facultyName}</td>
+                    <td className="num">{lab.capacity}</td>
+                    <td className="num">{fmt(lab.area)}</td>
                     <td>
                       <span
                         className={`varlik-status ${
-                          lab.durum === 'Aktif' ? 'is-active' : 'is-maint'
+                          lab.status === 'Aktif' ? 'is-active' : 'is-maint'
                         }`}
                       >
-                        {lab.durum}
+                        {lab.status}
                       </span>
                     </td>
                   </tr>
