@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import axios from 'axios';
 import ProjectDetailModal from '../../components/modals/ProjectDetailModal';
 import {
   computeProjectKpis,
@@ -7,7 +8,6 @@ import {
   formatMoney,
   getProjectTypes,
   getProjectUnits,
-  projects,
   statusClass,
   typeClass,
 } from '../../data/projectsData';
@@ -15,6 +15,29 @@ import '@fortawesome/fontawesome-free/css/all.min.css';
 import './Projects.css';
 
 function Projects() {
+  const [projects, setProjects] = useState([]);
+  const [summary, setSummary] = useState(null);
+  useEffect(() => {
+  axios
+    .get('http://95.183.228.230:8080/api/projects')
+    .then((response) => {
+      console.log('API’den gelen projeler:', response.data);
+      setProjects(response.data);
+    })
+    .catch((error) => {
+      console.error('Projeler alınamadı:', error);
+    });
+
+  axios
+    .get('http://95.183.228.230:8080/api/projects/summary')
+    .then((response) => {
+      console.log('API’den gelen proje özeti:', response.data);
+      setSummary(response.data);
+    })
+    .catch((error) => {
+      console.error('Proje özeti alınamadı:', error);
+    });
+}, []);
   const [draftName, setDraftName] = useState('');
   const [draftManager, setDraftManager] = useState('');
   const [draftType, setDraftType] = useState('');
@@ -27,15 +50,94 @@ function Projects() {
   });
   const [selectedProject, setSelectedProject] = useState(null);
 
-  const kpis = useMemo(() => computeProjectKpis(projects), []);
-  const typeOptions = useMemo(() => getProjectTypes(projects), []);
-  const unitOptions = useMemo(() => getProjectUnits(projects), []);
+  const kpis = useMemo(() => {
+  if (summary) {
+    return {
+      totalProjects: summary.totalProjectCount,
+      totalBudget: summary.totalBudget,
+      remainingBudget: summary.remainingBudget,
+      activeCount: summary.activeProjectCount,
+      completedCount: summary.completedProjectCount,
+      avgBudget: summary.averageProjectBudget,
+    };
+  }
 
-  const filteredRows = useMemo(
-    () => filterProjects(projects, appliedFilters),
-    [appliedFilters],
-  );
+  return computeProjectKpis(projects);
+}, [summary, projects]);
+  const typeOptions = useMemo(
+  () => [...new Set(projects.map((p) => p.projectType).filter(Boolean))],
+  [projects]
+);
+  const unitOptions = useMemo(
+  () => [...new Set(projects.map((p) => p.unitName).filter(Boolean))],
+  [projects]
+);
+  const filteredRows = useMemo(() => {
+  const normalize = (value) =>
+    String(value ?? '').toLocaleLowerCase('tr-TR');
 
+  return projects.filter((p) => {
+    const nameMatch = normalize(p.projectName).includes(
+      normalize(appliedFilters.nameQuery)
+    );
+
+    const managerMatch = normalize(p.managerFullName).includes(
+      normalize(appliedFilters.managerQuery)
+    );
+
+    const typeMatch =
+      !appliedFilters.type || p.projectType === appliedFilters.type;
+
+    const unitMatch =
+      !appliedFilters.unit || p.unitName === appliedFilters.unit;
+
+    return nameMatch && managerMatch && typeMatch && unitMatch;
+  });
+}, [projects, appliedFilters]);
+async function openProjectDetail(projectId) {
+  try {
+    const response = await axios.get(
+      `http://95.183.228.230:8080/api/projects/${projectId}`
+    );
+
+    const data = response.data;
+
+    setSelectedProject({
+      ...data,
+
+      projectId: projectId,
+
+      id: data.projectNo,
+      projectNo: data.projectNo,
+
+      name: data.projectName,
+      projectName: data.projectName,
+
+      manager: data.managerFullName,
+      managerFullName: data.managerFullName,
+
+      type: data.projectType,
+      projectType: data.projectType,
+
+      unit: data.unitName,
+      unitName: data.unitName,
+
+      progress: data.progressPercentage,
+      progressPercentage: data.progressPercentage,
+
+      startDate: data.startDate,
+      endDate: data.endDate,
+
+      totalBudget: data.totalBudget,
+      spentBudget: data.spentBudget,
+      remainingBudget: data.remainingBudget,
+
+      status: data.status,
+    });
+  } catch (error) {
+    console.error('Proje detayı alınamadı:', error);
+  }
+}
   function applyFilters() {
     setAppliedFilters({
       nameQuery: draftName,
@@ -272,42 +374,42 @@ function Projects() {
                 </tr>
               ) : (
                 filteredRows.map((p) => (
-                  <tr key={p.id}>
+                  <tr key={p.projectId}>
                     <td className="col-id">
-                      <span className="cell-ellipsis" title={p.id}>
-                        {p.id}
+                      <span className="cell-ellipsis" title={p.projectNo}>
+                        {p.projectNo}
                       </span>
                     </td>
                     <td className="col-name">
                       <span
                         className="cell-ellipsis project-name"
-                        title={p.name}
+                        title={p.projectName}
                       >
-                        {p.name}
+                        {p.projectName}
                       </span>
                     </td>
                     <td className="col-manager">
-                      <span className="cell-ellipsis" title={p.manager}>
-                        {p.manager}
+                      <span className="cell-ellipsis" title={p.managerFullName}>
+                        {p.managerFullName}
                       </span>
                     </td>
                     <td className="col-type">
-                      <span className={`badge-type ${typeClass(p.type)}`}>
-                        {p.type}
+                      <span className={`badge-type ${typeClass(p.projectType)}`}>
+                        {p.projectType}
                       </span>
                     </td>
                     <td className="col-unit">
-                      <span className="cell-ellipsis" title={p.unit}>
-                        {p.unit}
+                      <span className="cell-ellipsis" title={p.unitName}>
+                        {p.unitName}
                       </span>
                     </td>
                     <td className="col-progress">
                       <div className="progress-cell">
-                        <span className="pct">%{p.progress}</span>
+                        <span className="pct">%{p.progressPercentage}</span>
                         <div className="progress-bar" aria-hidden="true">
                           <span
                             style={{
-                              width: `${Math.max(0, Math.min(100, p.progress))}%`,
+                              width: `${Math.max(0, Math.min(100, p.progressPercentage))}%`,
                             }}
                           />
                         </div>
@@ -322,7 +424,7 @@ function Projects() {
                       <button
                         type="button"
                         className="btn-view-project"
-                        onClick={() => setSelectedProject(p)}
+                        onClick={() => openProjectDetail(p.projectId)}
                       >
                         <i className="fa-solid fa-eye" aria-hidden="true" />{' '}
                         Detayı Gör
