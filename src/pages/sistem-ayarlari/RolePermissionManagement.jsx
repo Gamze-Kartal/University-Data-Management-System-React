@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import axios from 'axios';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import OrgTree from '../../components/common/OrgTree';
 import AuthPermissionModal from '../../components/modals/AuthPermissionModal';
@@ -94,7 +95,6 @@ function loadDemoPermissions(person) {
 function saveDemoPermissions(personId, perms) {
   localStorage.setItem(`${DEMO_PERMS_PREFIX}${personId}`, JSON.stringify(perms));
 }
-
 function RolePermissionManagement() {
   const [treeData, setTreeData] = useState(() => cloneTree(orgTreeData));
   const [expandedNodes, setExpandedNodes] = useState(() => new Set());
@@ -103,7 +103,18 @@ function RolePermissionManagement() {
   const [selectedRoleTitle, setSelectedRoleTitle] = useState('');
   const [modalInitialPerms, setModalInitialPerms] = useState({});
   const [toast, setToast] = useState(null);
+  const [rolesApiData, setRolesApiData] = useState(null);
 
+  useEffect(() => {
+  axios
+    .get('http://95.183.228.230:8080/api/settings/roles')
+    .then((response) => {
+      setRolesApiData(response.data);
+    })
+    .catch((error) => {
+      console.error('Rol verileri alınamadı:', error);
+    });
+}, []);
   useEffect(() => {
     if (!toast) return undefined;
     const timer = setTimeout(() => setToast(null), 3000);
@@ -113,7 +124,68 @@ function RolePermissionManagement() {
   const showToast = useCallback((message, type = 'success') => {
     setToast({ message, type });
   }, []);
+const apiTreeData = useMemo(() => {
+  const users = rolesApiData?.userList;
+  const hierarchy = rolesApiData?.hierarchyList;
 
+
+  if (!Array.isArray(users) || users.length === 0) {
+    return treeData;
+  }
+
+  const groupedUsers = users.reduce((groups, user) => {
+    const roleTitle = user.titleOrRole || 'Diğer';
+
+    if (!groups[roleTitle]) {
+      groups[roleTitle] = [];
+    }
+
+    groups[roleTitle].push({
+      id: user.email,
+      name: user.fullName,
+      email: user.email,
+      userId: user.userId ?? null,
+      preset: 'default',
+      active:
+  (localStorage.getItem(`user-status-${user.email}`) ?? user.status) === 'Aktif',
+      apiUser: true,
+    });
+
+    return groups;
+  }, {});
+
+  return {
+  id: 'api-users',
+  title: 'Sistem Kullanıcıları',
+  people: [],
+  children: [
+    {
+      id: 'api-roles',
+      title: 'Kullanıcı Rolleri',
+      people: [],
+      children: Object.entries(groupedUsers).map(
+        ([roleTitle, people], index) => ({
+          id: `api-role-${index}`,
+          title: roleTitle,
+          people,
+        })
+      ),
+    },
+    {
+      id: 'api-hierarchy',
+      title: 'Organizasyon Özeti',
+      people: [],
+      children: Array.isArray(hierarchy)
+        ? hierarchy.map((item, index) => ({
+            id: `api-hierarchy-${index}`,
+            title: `${item.roleOrDepartmentName} (${item.userCount})`,
+            people: [],
+          }))
+        : [],
+    },
+  ],
+};
+}, [rolesApiData, treeData]);
   const toggleNode = useCallback((nodeId) => {
     setExpandedNodes((prev) => {
       const next = new Set(prev);
@@ -124,30 +196,112 @@ function RolePermissionManagement() {
   }, []);
 
   const handlePersonActiveChange = useCallback(
-    (personId, active) => {
-      setTreeData((prev) => {
-        const found = findPersonById(prev, personId);
-        if (found) {
-          showToast(
-            `${found.person.name} ${active ? 'aktif' : 'pasif'} duruma getirildi.`,
-            'info',
-          );
-        }
-        return setPersonActiveInTree(prev, personId, active);
-      });
-    },
-    [showToast],
-  );
+  (personId, active) => {
+    const found = findPersonById(apiTreeData, personId);
 
-  const handlePersonDetail = useCallback((personId) => {
-    const found = findPersonById(treeData, personId);
     if (!found) return;
-    setSelectedPerson(found.person);
-    setSelectedRoleTitle(found.roleTitle);
-    setModalInitialPerms(loadDemoPermissions(found.person));
-    setModalOpen(true);
-  }, [treeData]);
 
+    if (found.person.apiUser) {
+      setRolesApiData((prev) => {
+        localStorage.setItem(
+  `user-status-${personId}`,
+  active ? 'Aktif' : 'Pasif'
+);
+        if (!prev || !Array.isArray(prev.userList)) return prev;
+
+        return {
+          ...prev,
+          userList: prev.userList.map((user) =>
+            user.email === personId
+              ? {
+                  ...user,
+                  status: active ? 'Aktif' : 'Pasif',
+                }
+              : user
+          ),
+        };
+      });
+
+      showToast(
+        `${found.person.name} durumu ${active ? 'Aktif' : 'Pasif'} olarak değiştirildi.`
+      );
+
+      return;
+    }
+
+    setTreeData((prev) =>
+      setPersonActiveInTree(prev, personId, active)
+    );
+  },
+  [apiTreeData, showToast],
+);
+
+  
+    
+const handlePersonDetail = useCallback(async (personId) => {
+  const found = findPersonById(apiTreeData, personId);
+
+  if (!found) return;
+
+
+  let permissions = loadDemoPermissions(found.person);
+  const hasLocalPermissions =
+  localStorage.getItem(`${DEMO_PERMS_PREFIX}${found.person.id}`) !== null;
+
+if (hasLocalPermissions) {
+  setSelectedPerson(found.person);
+  setSelectedRoleTitle(found.roleTitle);
+  setModalInitialPerms(permissions);
+  setModalOpen(true);
+  return;
+}
+
+  try {
+    const response = await axios.get(
+      'http://95.183.228.230:8080/api/settings/roles/permissions'
+    );
+
+    const apiPerson = response.data;
+
+    if (
+      apiPerson?.email &&
+      apiPerson.email === found.person.email &&
+      Array.isArray(apiPerson.permissionList)
+    ) {
+      permissions = {};
+
+const menuIdMap = {
+  Dashboard: 'dashboard',
+  'Öğrenci Yönetimi': 'student-management',
+  Finans: 'finance',
+};
+
+apiPerson.permissionList.forEach((permission) => {
+  const menuId = menuIdMap[permission.menuName];
+
+  if (!menuId) return;
+
+  permissions[menuId] = {
+    access: permission.canAccess,
+    reporting: permission.canReport,
+    children: {},
+  };
+});
+
+    } else {
+      console.log(
+        'API farklı kullanıcı döndürdü, local yetkiler kullanılıyor.'
+      );
+    }
+  } catch (error) {
+    console.error('Yetkiler API’den alınamadı:', error);
+  }
+
+  setSelectedPerson(found.person);
+  setSelectedRoleTitle(found.roleTitle);
+  setModalInitialPerms(permissions);
+  setModalOpen(true);
+}, [apiTreeData]);
   const handleModalClose = useCallback(() => {
     setModalOpen(false);
     setSelectedPerson(null);
@@ -156,18 +310,50 @@ function RolePermissionManagement() {
   }, []);
 
   const handleModalSave = useCallback(
-    (draftPerms) => {
-      if (!selectedPerson) return;
-      try {
-        saveDemoPermissions(selectedPerson.id, draftPerms);
-        showToast(`${selectedPerson.name} için yetkiler kaydedildi.`);
-        handleModalClose();
-      } catch {
-        showToast('Yetkiler kaydedilemedi.', 'error');
-      }
-    },
-    [selectedPerson, showToast, handleModalClose],
-  );
+  async (draftPerms) => {
+    if (!selectedPerson) return;
+
+    const payload = {
+      titleOrRole: selectedRoleTitle,
+      fullName: selectedPerson.name,
+      permissionList: [
+        {
+          menuName: 'Dashboard',
+          canAccess: Boolean(draftPerms.dashboard?.access),
+          canReport: Boolean(draftPerms.dashboard?.reporting),
+        },
+        {
+          menuName: 'Öğrenci Yönetimi',
+          canAccess: Boolean(draftPerms['student-management']?.access),
+          canReport: Boolean(draftPerms['student-management']?.reporting),
+        },
+        {
+          menuName: 'Finans',
+          canAccess: Boolean(draftPerms.finance?.access),
+          canReport: Boolean(draftPerms.finance?.reporting),
+        },
+      ],
+      email: selectedPerson.email,
+    };
+
+    try {
+     await axios.put(
+  'http://95.183.228.230:8080/api/settings/roles/permissions',
+  payload
+);
+
+
+      saveDemoPermissions(selectedPerson.id, draftPerms);
+
+      showToast(`${selectedPerson.name} için yetkiler kaydedildi.`);
+      handleModalClose();
+    } catch (error) {
+      console.error('Yetkiler güncellenemedi:', error);
+      showToast('Yetkiler kaydedilemedi.', 'error');
+    }
+  },
+  [selectedPerson, selectedRoleTitle, showToast, handleModalClose],
+);
 
   const toastIcon = useMemo(() => {
     if (!toast) return null;
@@ -198,7 +384,7 @@ function RolePermissionManagement() {
       </div>
 
       <OrgTree
-        treeData={treeData}
+        treeData={apiTreeData}
         expandedNodes={expandedNodes}
         onToggleNode={toggleNode}
         onPersonActiveChange={handlePersonActiveChange}
