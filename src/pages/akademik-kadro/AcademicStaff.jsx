@@ -139,7 +139,33 @@ function AcademicStaff() {
     return opts;
   }, [facultyKey]);
 
-  const deptStats = useMemo(() => getFacultyDepts(facultyKey), [facultyKey]);
+  // Seçilen fakülteye ve API'den gelen personel listesine göre bölümleri ve sayılarını dinamik hesaplıyoruz
+  const deptStats = useMemo(() => {
+    if (!staffList || staffList.length === 0) return [];
+
+    // Önce seçilen fakülteye göre filtreleyelim (Eğer 'tumu' seçiliyse hepsi gelir)
+    const filteredByFaculty = staffList.filter((p) => {
+      if (facultyKey === 'tumu') return true;
+      // Fakülte adını eşleştiriyoruz (Örn: 'Mühendislik Fakültesi')
+      return p.facultyName?.toLowerCase().includes(facultyKey.toLowerCase());
+    });
+
+    // Bölümlere göre gruplayıp sayalım
+    const deptMap = {};
+    filteredByFaculty.forEach((p) => {
+      const deptName = p.departmentName || 'Diğer';
+      if (!deptMap[deptName]) {
+        deptMap[deptName] = {
+          name: deptName,
+          count: 0,
+          facultyKey: facultyKey,
+        };
+      }
+      deptMap[deptName].count += 1;
+    });
+
+    return Object.values(deptMap);
+  }, [staffList, facultyKey]);
 
   const tableRows = useMemo(() => {
     return staffList.filter((p) => {
@@ -185,6 +211,13 @@ function AcademicStaff() {
       dept: '',
       service: '',
     });
+  }, []);
+  const handleDeptCardClick = useCallback((deptName, fKey) => {
+    setDeptDraft((prev) => (prev === deptName ? '' : deptName));
+    setApplied((prev) => ({
+      ...prev,
+      dept: prev.dept === deptName ? '' : deptName,
+    }));
   }, []);
 
 
