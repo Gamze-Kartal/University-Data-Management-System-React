@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { financeApi } from '../../config/gelirverileri';
 import {
   ArcElement,
