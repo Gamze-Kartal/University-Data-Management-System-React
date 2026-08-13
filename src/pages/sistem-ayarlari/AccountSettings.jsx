@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { accountToastMessages } from '../../data/systemSettingsData';
 import { useAuth } from '../../hooks/useAuth';
+import { accountApi } from '../../config/accountApi';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import './SystemSettings.css';
 
@@ -69,14 +70,58 @@ function AccountSettings() {
     return ok;
   };
 
-  const handlePasswordSubmit = (event) => {
-    event.preventDefault();
+  // 1. Sayfa ilk açıldığında mevcut ayarları (GET) çekiyoruz
+  useEffect(() => {
+    const fetchSettings = async () => {
+      try {
+        const data = await accountApi.getSettings();
+        setTwoFactorEnabled(data.isTwoFactorEnabled || false);
+      } catch (error) {
+        console.error("Hesap ayarları çekilemedi:", error);
+      }
+    };
+    fetchSettings();
+  }, []);
 
+  // 2. Şifre Güncelleme (PUT) İşlemi
+  const handlePasswordSubmit = async (event) => {
+    event.preventDefault();
     if (!validatePasswordForm()) return;
 
-    showToast(accountToastMessages.passwordChanged);
-    setPasswordForm(INITIAL_PASSWORD_FORM);
-    setErrors(INITIAL_ERRORS);
+    try {
+      // Not: Backend'in beklediği parametre isimleri (oldPassword, newPassword) farklıysa buradan güncelleyebilirsin
+      const response = await accountApi.updatePassword({
+        oldPassword: passwordForm.oldPass, 
+        newPassword: passwordForm.newPass
+      });
+
+      if (response.success) {
+        showToast(response.message);
+        setPasswordForm(INITIAL_PASSWORD_FORM);
+        setErrors(INITIAL_ERRORS);
+      }
+    } catch (error) {
+      showToast('Şifre güncellenirken bir hata oluştu.', 'error');
+    }
+  };
+
+  // 3. İki Adımlı Doğrulama (PUT) İşlemi
+  const handleTwoFactorToggle = async (event) => {
+    const newValue = event.target.checked;
+    setTwoFactorEnabled(newValue); // Arayüzü bekletmeden anında değiştiriyoruz (Optimistic UI)
+
+    try {
+      const response = await accountApi.updateTwoFactor({
+        isTwoFactorEnabled: newValue
+      });
+      
+      if (response.success) {
+        showToast(response.message);
+      }
+    } catch (error) {
+      setTwoFactorEnabled(!newValue); // Hata alırsak butonu eski haline geri alıyoruz
+      showToast('İki adımlı doğrulama güncellenemedi.', 'error');
+    }
   };
 
   const handleLogout = () => {
@@ -169,7 +214,7 @@ function AccountSettings() {
             <input
               type="checkbox"
               checked={twoFactorEnabled}
-              onChange={(event) => setTwoFactorEnabled(event.target.checked)}
+              onChange={handleTwoFactorToggle}
             />
             <span className="slider" />
           </label>

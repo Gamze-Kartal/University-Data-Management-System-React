@@ -11,20 +11,21 @@ import { facultyDistributionChart as cfg } from '../../data/academicStaffData';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip);
 
-function AcademicFacultyChart() {
-  const data = useMemo(
+function AcademicFacultyChart({ data: apiData }) {
+  const chartData = useMemo(
     () => ({
-      labels: cfg.labels,
+      // Eski statikcfg yerine API'den gelen apiData.labels ve apiData.values kullanıyoruz
+      labels: apiData?.labels || [],
       datasets: [
         {
           label: 'Akademisyen Sayısı',
-          data: cfg.values,
+          data: apiData?.values || [],
           backgroundColor: cfg.barColor,
           borderRadius: 6,
         },
       ],
     }),
-    [],
+    [apiData],
   );
 
   const options = useMemo(
@@ -64,7 +65,7 @@ function AcademicFacultyChart() {
         </div>
       </div>
       <div className="chart-container bar-container" style={{ height: 280 }}>
-        <Bar data={data} options={options} />
+        <Bar data={chartData} options={options} />
       </div>
     </div>
   );

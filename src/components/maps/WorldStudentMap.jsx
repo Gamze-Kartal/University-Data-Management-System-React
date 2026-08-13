@@ -119,7 +119,7 @@ function colorForCount(count, maxCount, colorScale, emptyColor) {
   return colorScale[0];
 }
 
-function WorldStudentMap() {
+function WorldStudentMap({ mapData }) {
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
   const zoomBehaviorRef = useRef(null);
@@ -353,6 +353,22 @@ function WorldStudentMap() {
           fetchFirstJson(TOPO_URLS),
         ]);
         if (cancelled) return;
+
+        // API'den gelen veriyi haritanın bayrak/koordinat sistemiyle birleştiriyoruz
+        if (mapData && mapData.countries) {
+          payload.total = mapData.totalStudentCount;
+          if (payload.countries) {
+            payload.countries.forEach(localCountry => {
+              // Haritadaki ülke adıyla API'deki ülke adını eşleştir
+              const apiCountry = mapData.countries.find(
+                c => c.countryName === localCountry.name
+              );
+              // Eğer API'de o ülke varsa sayısını güncelle, yoksa 0 yap
+              localCountry.count = apiCountry ? apiCountry.studentCount : 0;
+            });
+          }
+        }
+
         mapDataRef.current = buildIndex(payload);
         topoRef.current = topo;
         renderMap();
@@ -396,8 +412,7 @@ function WorldStudentMap() {
       }
       zoomBehaviorRef.current = null;
     };
-  }, [renderMap]);
-
+  }, [renderMap, mapData]);
   return (
     <div ref={rootRef} className="world-map-root">
       {error ? (

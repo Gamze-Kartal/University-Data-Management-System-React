@@ -5,20 +5,20 @@ import { titleDistributionChart as cfg } from '../../data/academicStaffData';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
-function AcademicTitleChart() {
-  const data = useMemo(
+function AcademicTitleChart({ data: apiData }) {
+  const chartData = useMemo(
     () => ({
-      labels: cfg.labels,
+      labels: apiData?.labels || [],
       datasets: [
         {
-          data: cfg.values,
+          data: apiData?.values || [],
           backgroundColor: cfg.colors,
           borderWidth: 3,
           borderColor: '#ffffff',
         },
       ],
     }),
-    [],
+    [apiData],
   );
 
   const options = useMemo(
@@ -47,7 +47,7 @@ function AcademicTitleChart() {
         </div>
       </div>
       <div className="chart-container donut-container">
-        <Doughnut data={data} options={options} />
+        <Doughnut data={chartData} options={options} />
       </div>
     </div>
   );

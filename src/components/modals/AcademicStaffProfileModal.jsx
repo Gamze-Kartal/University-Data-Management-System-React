@@ -1,11 +1,37 @@
 import { createPortal } from 'react-dom';
 import { useModalBodyLock } from '../../hooks/useModalBodyLock';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { academicApi } from '../../config/academicApi';
 
 function AcademicStaffProfileModal({ person, onClose }) {
   const open = Boolean(person);
   useModalBodyLock(open);
+  const [staffDetail, setStaffDetail] = useState(null);
+  const [loading, setLoading] = useState(false);
 
+ useEffect(() => {
+    // Hem academicStaffId hem de id alanını kontrol ediyoruz
+    const personId = person?.academicStaffId || person?.id; 
+
+    if (!open || !personId) {
+      setStaffDetail(null);
+      return;
+    }
+
+    const fetchDetail = async () => {
+      setLoading(true);
+      try {
+        const data = await academicApi.getStaffDetail(personId);
+        setStaffDetail(data);
+      } catch (error) {
+        console.error("Detay çekilemedi:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDetail();
+  }, [open, person]);
   useEffect(() => {
     if (!open) return undefined;
 
@@ -44,20 +70,20 @@ function AcademicStaffProfileModal({ person, onClose }) {
 
         <div className="modal-profile-header">
           <img
-            src={person.avatar}
-            alt={person.name}
+            src={staffDetail?.profilePhoto || person?.profilePhoto || "https://via.placeholder.com/150"}
+            alt={staffDetail?.fullName || person?.fullName}
             className="modal-profile-avatar"
           />
           <div className="modal-profile-info">
-            <h2 id="mName">{person.name}</h2>
+            <h2 id="mName">{staffDetail?.fullName || person?.fullName}</h2>
             <p>
-              {person.title} - {person.dept}
+              {staffDetail?.title || person?.academicTitle} - {staffDetail?.departmentName || person?.departmentName}
             </p>
             <span
               className="title-badge badge-prof"
               style={{ display: 'inline-block', marginTop: 6 }}
             >
-              Akademik Kadro
+              {staffDetail?.employmentStatus || 'Akademik Kadro'}
             </span>
           </div>
         </div>
@@ -65,27 +91,30 @@ function AcademicStaffProfileModal({ person, onClose }) {
         <div className="modal-details-grid">
           <div className="detail-box">
             <label>Sicil No</label>
-            <span>{person.sicil}</span>
+            <span>{staffDetail?.registrationNumber || '-'}</span>
           </div>
           <div className="detail-box">
             <label>E-Posta</label>
-            <span>{person.email}</span>
+            <span>{staffDetail?.email || person?.email || '-'}</span>
           </div>
           <div className="detail-box">
             <label>Telefon</label>
-            <span>{person.phone}</span>
+            <span>{staffDetail?.phone || '-'}</span>
           </div>
           <div className="detail-box">
             <label>Hizmet Süresi / Yaş</label>
-            <span>{person.serviceAge}</span>
+            <span>
+              {staffDetail?.serviceDuration || person?.serviceDuration || '-'} 
+              {staffDetail?.age ? ` / ${staffDetail.age} Yaş` : ''}
+            </span>
           </div>
           <div className="detail-box">
             <label>Kadro Statüsü</label>
-            <span>{person.kadro}</span>
+            <span>{staffDetail?.employmentStatus || '-'}</span>
           </div>
           <div className="detail-box">
             <label>Akademik Yayın Sayısı</label>
-            <span>{person.pub}</span>
+            <span>{staffDetail?.academicPublicationCount || '0'}</span>
           </div>
         </div>
 
@@ -93,18 +122,31 @@ function AcademicStaffProfileModal({ person, onClose }) {
           <i className="fa-solid fa-graduation-cap" /> Akademik Özgeçmiş &amp;
           Araştırma Alanı
         </h3>
-        <div className="modal-bio">{person.bio}</div>
+        <div className="modal-bio">
+          <p>{staffDetail?.biography || 'Biyografi bilgisi bulunmuyor.'}</p>
+          {staffDetail?.researchAreas && staffDetail.researchAreas.length > 0 && (
+            <div style={{ marginTop: '12px' }}>
+              <strong>Araştırma Alanları: </strong>
+              {staffDetail.researchAreas.map((area, idx) => (
+                <span key={idx} style={{ marginRight: '6px', fontSize: '0.9rem' }}>
+                   {area.researchArea}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
 
         <h3 className="modal-section-title">
           <i className="fa-solid fa-medal" /> Ödüller &amp; Teşvikler
         </h3>
         <div className="modal-bio">
-          {!person.awards || person.awards.length === 0 ? (
+          {!staffDetail?.awards || staffDetail.awards.length === 0 ? (
             'Kayıtlı başarı/ödül bilgisi bulunmuyor.'
           ) : (
-            person.awards.map((item) => (
-              <div key={`${item.icon}-${item.text}`}>
-                <i className={item.icon} aria-hidden="true" /> {item.text}
+            staffDetail.awards.map((item, idx) => (
+              <div key={idx} style={{ marginBottom: '6px' }}>
+                <i className="fa-solid fa-trophy" style={{ color: '#f59e0b', marginRight: '8px' }} /> 
+                <strong>{item.yearReceived}:</strong> {item.awardName}
               </div>
             ))
           )}

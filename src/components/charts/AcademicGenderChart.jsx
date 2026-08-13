@@ -5,20 +5,20 @@ import { genderDistributionChart as cfg } from '../../data/academicStaffData';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
-function AcademicGenderChart() {
-  const data = useMemo(
+function AcademicGenderChart({ data: apiData }) {
+  const chartData = useMemo(
     () => ({
-      labels: cfg.labels,
+      labels: apiData?.labels || [],
       datasets: [
         {
-          data: cfg.values,
-          backgroundColor: cfg.colors,
+          data: apiData?.values || [],
+          backgroundColor: cfg.colors, // Renkler eski ayar dosyasından gelmeye devam edebilir
           borderWidth: 3,
           borderColor: '#ffffff',
         },
       ],
     }),
-    [],
+    [apiData],
   );
 
   const options = useMemo(
@@ -47,7 +47,7 @@ function AcademicGenderChart() {
         </div>
       </div>
       <div className="chart-container donut-container">
-        <Doughnut data={data} options={options} />
+        <Doughnut data={chartData} options={options} />
       </div>
     </div>
   );

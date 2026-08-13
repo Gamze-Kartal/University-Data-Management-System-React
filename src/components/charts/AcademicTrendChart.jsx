@@ -20,14 +20,14 @@ ChartJS.register(
   Tooltip,
 );
 
-function AcademicTrendChart() {
-  const data = useMemo(
+function AcademicTrendChart({ data: apiData }) {
+  const chartData = useMemo(
     () => ({
-      labels: cfg.labels,
+      labels: apiData?.labels || [],
       datasets: [
         {
           label: 'Kadro Mevcudu',
-          data: cfg.values,
+          data: apiData?.values || [],
           borderColor: cfg.borderColor,
           backgroundColor: cfg.fillColor,
           fill: true,
@@ -38,7 +38,7 @@ function AcademicTrendChart() {
         },
       ],
     }),
-    [],
+    [apiData],
   );
 
   const options = useMemo(
@@ -71,7 +71,7 @@ function AcademicTrendChart() {
         </div>
       </div>
       <div className="chart-container bar-container" style={{ height: 280 }}>
-        <Line data={data} options={options} />
+        <Line data={chartData} options={options} />
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArcElement,
   BarElement,
@@ -9,14 +9,10 @@ import {
   Tooltip,
 } from 'chart.js';
 import { Bar, Doughnut } from 'react-chartjs-2';
+import { lojmanApi } from '../../config/lojmanApi';
 import {
   fmt,
-  getLodgingKpis,
-  getOccupancyPct,
   getTipConfig,
-  getTipLabels,
-  getTipMap,
-  lodgings,
   PALETTE,
   pctClass,
 } from '../../data/lodgingsData';
@@ -39,23 +35,80 @@ ChartJS.defaults.font.family = 'Helvetica, Arial, sans-serif';
 const TEXT_COLOR = '#6b7280';
 const GRID_COLOR = 'rgba(0, 0, 0, 0.06)';
 
-/**
- * Lojman Verileri — kaynak: lojman.html + lojman.js
- */
 function Lodgings() {
   const [activeTip, setActiveTip] = useState('');
+  const [apiData, setApiData] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const kpis = useMemo(() => getLodgingKpis(), []);
-  const tipMap = useMemo(() => getTipMap(), []);
-  const tipLabels = useMemo(() => getTipLabels(), []);
+  // 1. API'den veriyi çekiyoruz
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const data = await lojmanApi.getDashboard();
+        setApiData(data);
+      } catch (error) {
+        console.error("Lojman verileri çekilirken hata oluştu:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  // 2. KPI Kartlarını dolduruyoruz
+  const kpis = useMemo(() => {
+    if (!apiData) return { totalLojman: 0, totalKapasite: 0, totalDolu: 0, totalBos: 0, genelPct: 0, bosPct: 0 };
+    return {
+      totalLojman: apiData.totalHousingCount || 0,
+      totalKapasite: apiData.totalCapacity || 0,
+      totalDolu: apiData.occupiedCapacity || 0,
+      totalBos: apiData.emptyCapacity || 0,
+      genelPct: apiData.occupiedCapacityRate || 0,
+      bosPct: apiData.emptyCapacityRate || 0
+    };
+  }, [apiData]);
+
+  // 3. Tablo için lojman listesini oluşturuyoruz
+  const lojmanList = useMemo(() => {
+    if (!apiData || !apiData.housingList) return [];
+    return apiData.housingList.map(l => ({
+      ad: l.housingName,
+      kampus: l.campusName,
+      tip: l.personnelType,
+      kapasite: l.capacity,
+      dolu: l.occupied,
+      bos: l.empty,
+      pct: l.occupancyRate
+    }));
+  }, [apiData]);
+
+  // 4. Tablodaki filtreleme işlemi
+  const filteredLodgings = useMemo(
+    () => lojmanList.filter((l) => !activeTip || l.tip === activeTip),
+    [activeTip, lojmanList],
+  );
+
+  // 5. Personel Tipleri kartları ve Bar Grafiği için veriyi hazırlıyoruz (usageByPersonnelType)
+  const tipMap = useMemo(() => {
+    if (!apiData || !apiData.usageByPersonnelType) return {};
+    const map = {};
+    apiData.usageByPersonnelType.forEach(u => {
+      map[u.personnelType] = {
+        kapasite: u.capacity,
+        dolu: u.occupied,
+        bos: u.empty,
+        pct: u.usageRate
+      };
+    });
+    return map;
+  }, [apiData]);
+
+  const tipLabels = useMemo(() => Object.keys(tipMap), [tipMap]);
+  
   const sortedTipOptions = useMemo(
     () => [...tipLabels].sort((a, b) => a.localeCompare(b, 'tr')),
     [tipLabels],
-  );
-
-  const filteredLodgings = useMemo(
-    () => lodgings.filter((l) => !activeTip || l.tip === activeTip),
-    [activeTip],
   );
 
   const barChartData = useMemo(
@@ -71,7 +124,7 @@ function Lodgings() {
         },
         {
           label: 'Boş',
-          data: tipLabels.map((t) => tipMap[t].kapasite - tipMap[t].dolu),
+          data: tipLabels.map((t) => tipMap[t].bos),
           backgroundColor: tipLabels.map((_, i) => `${PALETTE[i % PALETTE.length]}33`),
           borderRadius: 6,
           borderSkipped: false,
@@ -94,7 +147,7 @@ function Lodgings() {
           callbacks: {
             afterBody(ctx) {
               const tip = tipLabels[ctx[0].dataIndex];
-              const pct = getOccupancyPct(tipMap[tip].dolu, tipMap[tip].kapasite);
+              const pct = tipMap[tip].pct;
               return `  Kullanım: %${pct}`;
             },
           },
@@ -162,11 +215,7 @@ function Lodgings() {
   const handleExport = () => {
     const rows = [
       ['Lojman Adı', 'Kampüs', 'Personel Tipi', 'Kapasite', 'Dolu', 'Boş', 'Doluluk %'],
-      ...lodgings.map((l) => {
-        const bos = l.kapasite - l.dolu;
-        const pct = getOccupancyPct(l.dolu, l.kapasite);
-        return [l.ad, l.kampus, l.tip, l.kapasite, l.dolu, bos, `${pct}%`];
-      }),
+      ...lojmanList.map((l) => [l.ad, l.kampus, l.tip, l.kapasite, l.dolu, l.bos, `${l.pct}%`]),
     ];
     const bom = '\uFEFF';
     const csv = rows.map((row) => row.map((cell) => `"${cell}"`).join(',')).join('\n');
@@ -178,6 +227,14 @@ function Lodgings() {
     link.click();
     URL.revokeObjectURL(url);
   };
+
+  if (loading) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '300px' }}>
+        <p style={{ color: '#6b7280', fontSize: '1.2rem' }}>Lojman Verileri Yükleniyor...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="lodging-module">
@@ -246,7 +303,7 @@ function Lodgings() {
       <div className="personel-cards-row">
         {tipLabels.map((tip, i) => {
           const stats = tipMap[tip];
-          const pct = getOccupancyPct(stats.dolu, stats.kapasite);
+          const pct = stats.pct;
           const cfg = getTipConfig(tip, i);
 
           return (
@@ -397,9 +454,7 @@ function Lodgings() {
                 </tr>
               ) : (
                 filteredLodgings.map((l) => {
-                  const bos = l.kapasite - l.dolu;
-                  const pct = getOccupancyPct(l.dolu, l.kapasite);
-                  const bcls = pctClass(pct);
+                  const bcls = pctClass(l.pct);
                   const cfg = getTipConfig(l.tip);
 
                   return (
@@ -424,13 +479,13 @@ function Lodgings() {
                       </td>
                       <td className="col-kapasite">{l.kapasite}</td>
                       <td className="col-dolu">{l.dolu}</td>
-                      <td className="col-bos">{bos}</td>
+                      <td className="col-bos">{l.bos}</td>
                       <td className="col-oran">
                         <div className="oran-wrap">
                           <div className="oran-track">
-                            <div className={`oran-bar ${bcls}`} style={{ width: `${pct}%` }} />
+                            <div className={`oran-bar ${bcls}`} style={{ width: `${l.pct}%` }} />
                           </div>
-                          <span className="oran-label">%{pct}</span>
+                          <span className="oran-label">%{l.pct}</span>
                         </div>
                       </td>
                     </tr>

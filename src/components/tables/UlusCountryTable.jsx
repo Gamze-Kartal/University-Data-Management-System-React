@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
-const DATA_URL = '/data/uluslararasi-ulke-dagilim.json';
 const DEFAULT_PAGE_SIZE = 8;
 
 const SORT_COLUMNS = [
@@ -14,14 +13,14 @@ function fmt(n) {
   return Number(n).toLocaleString('tr-TR');
 }
 
+// API'den gelen anahtarları tablonun anladığı kısa anahtarlara çeviriyoruz
 function normalizeRow(row) {
-  const male = Number(row.male) || 0;
-  const female = Number(row.female) || 0;
-  const total =
-    row.total != null && row.total !== '' ? Number(row.total) : male + female;
+  const male = Number(row.maleStudentCount) || 0;
+  const female = Number(row.femaleStudentCount) || 0;
+  const total = Number(row.totalStudentCount) || (male + female);
   return {
-    country: row.country || '',
-    flag: row.flag || '',
+    country: row.countryName || '',
+    flag: row.flag || '', // API'de bayrak yoksa boş kalır, tasarım bozulmaz
     iso2: row.iso2 || '',
     male,
     female,
@@ -36,46 +35,19 @@ function buildPageWindow(page, pageCount, windowSize = 5) {
   return { start, end };
 }
 
-function UlusCountryTable() {
-  const [rows, setRows] = useState([]);
+// Dışarıdan tableData prop'unu alıyoruz
+function UlusCountryTable({ tableData = [] }) {
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [query, setQuery] = useState('');
   const [sortKey, setSortKey] = useState('total');
   const [sortDir, setSortDir] = useState('desc');
   const [page, setPage] = useState(1);
-  const [loadError, setLoadError] = useState(null);
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      setLoading(true);
-      setLoadError(null);
-      try {
-        const res = await fetch(DATA_URL, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`ülke dağılım verisi HTTP ${res.status}`);
-        const data = await res.json();
-        if (cancelled) return;
-        const list = Array.isArray(data) ? data : data.rows || [];
-        setRows(list.map(normalizeRow));
-        setPageSize(data.pageSize || DEFAULT_PAGE_SIZE);
-        setPage(1);
-      } catch (err) {
-        if (!cancelled) {
-          console.error(err);
-          setLoadError('Tablo verisi yüklenemedi.');
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  // Parent (ana sayfa) üzerinden gelen veriyi tabloya uyarlıyoruz
+  const rows = useMemo(() => {
+    if (!Array.isArray(tableData)) return [];
+    return tableData.map(normalizeRow);
+  }, [tableData]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLocaleLowerCase('tr');
@@ -189,21 +161,13 @@ function UlusCountryTable() {
             </tr>
           </thead>
           <tbody>
-            {loading ? (
-              <tr className="ulus-country-empty">
-                <td colSpan={4}>Yükleniyor…</td>
-              </tr>
-            ) : loadError ? (
-              <tr className="ulus-country-empty">
-                <td colSpan={4}>{loadError}</td>
-              </tr>
-            ) : pageRows.length === 0 ? (
+            {pageRows.length === 0 ? (
               <tr className="ulus-country-empty">
                 <td colSpan={4}>Eşleşen ülke bulunamadı.</td>
               </tr>
             ) : (
-              pageRows.map((r) => (
-                <tr key={r.iso2 || r.country}>
+              pageRows.map((r, i) => (
+                <tr key={r.iso2 || r.country || i}>
                   <td>
                     <span className="ulus-country-name">
                       {r.flag ? (
@@ -224,7 +188,7 @@ function UlusCountryTable() {
         </table>
       </div>
 
-      {!loading && !loadError && filtered.length > 0 ? (
+      {filtered.length > 0 ? (
         <nav
           className="ulus-table-pagination"
           role="navigation"

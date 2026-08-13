@@ -1,9 +1,10 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, useEffect } from 'react';
 import AcademicTitleChart from '../../components/charts/AcademicTitleChart';
 import AcademicFacultyChart from '../../components/charts/AcademicFacultyChart';
 import AcademicGenderChart from '../../components/charts/AcademicGenderChart';
 import AcademicTrendChart from '../../components/charts/AcademicTrendChart';
 import AcademicStaffProfileModal from '../../components/modals/AcademicStaffProfileModal';
+import { academicApi } from '../../config/academicApi';
 import {
   academicStaffKpis,
   facultyData,
@@ -31,6 +32,102 @@ function AcademicStaff() {
   });
   const [selectedPerson, setSelectedPerson] = useState(null);
 
+  // --- BURADAN İTİBARAN API İÇİN EKLEDİĞİMİZ KISIM ---
+  const [loading, setLoading] = useState(true);
+  const [summaryData, setSummaryData] = useState(null);
+  const [chartsData, setChartsData] = useState(null);
+  const [staffList, setStaffList] = useState([]);
+
+  useEffect(() => {
+    const fetchAcademicData = async () => {
+      setLoading(true);
+      try {
+        const [summary, charts, list] = await Promise.all([
+          academicApi.getSummary(),
+          academicApi.getChartsData(),
+          academicApi.getStaffList()
+        ]);
+        setSummaryData(summary);
+        setChartsData(charts);
+        setStaffList(list.academicStaffList || []);
+      } catch (error) {
+        console.error("Akademik personel verileri çekilemedi:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchAcademicData();
+  }, []);
+  const dynamicKpis = useMemo(() => {
+    if (!summaryData) return [];
+    
+    return [
+      {
+        id: 1,
+        title: 'Toplam Personel',
+        value: summaryData.totalAcademicStaffCount || 0,
+        sub: 'Aktif akademik kadro',
+        icon: 'fa-solid fa-users',
+        iconClass: 'icon-primary'
+      },
+      {
+        id: 2,
+        title: 'Profesör',
+        value: summaryData.professorCount || 0,
+        sub: 'Prof. Dr. unvanlı',
+        icon: 'fa-solid fa-user-tie',
+        iconClass: 'icon-success'
+      },
+      {
+        id: 3,
+        title: 'Doçent',
+        value: summaryData.associateProfessorCount || 0,
+        sub: 'Doç. Dr. unvanlı',
+        icon: 'fa-solid fa-user-graduate',
+        iconClass: 'icon-warning'
+      },
+      {
+        id: 4,
+        title: 'Dr. Öğr. Üyesi',
+        value: summaryData.assistantProfessorCount || 0,
+        sub: 'Doktor öğretim üyesi',
+        icon: 'fa-solid fa-chalkboard-user',
+        iconClass: 'icon-info'
+      }
+    ];
+  }, [summaryData]);
+ // Grafikler için API verilerini hazırlıyoruz
+  const chartDataTitle = useMemo(() => {
+    if (!chartsData?.titleDistribution) return null;
+    return {
+      labels: chartsData.titleDistribution.map(item => item.title),
+      values: chartsData.titleDistribution.map(item => item.academicStaffCount)
+    };
+  }, [chartsData]);
+
+  const chartDataFaculty = useMemo(() => {
+    if (!chartsData?.academicStaffCountByFaculty) return null;
+    return {
+      labels: chartsData.academicStaffCountByFaculty.map(item => item.facultyName),
+      values: chartsData.academicStaffCountByFaculty.map(item => item.academicStaffCount)
+    };
+  }, [chartsData]);
+
+  const chartDataGender = useMemo(() => {
+    if (!chartsData?.genderDistribution) return null;
+    return {
+      labels: chartsData.genderDistribution.map(item => item.gender),
+      values: chartsData.genderDistribution.map(item => item.academicStaffCount)
+    };
+  }, [chartsData]);
+
+  const chartDataTrend = useMemo(() => {
+    if (!chartsData?.academicStaffTrend) return null;
+    return {
+      labels: chartsData.academicStaffTrend.map(item => item.year),
+      values: chartsData.academicStaffTrend.map(item => item.academicStaffCount)
+    };
+  }, [chartsData]);
   const deptOptions = useMemo(() => {
     const seen = new Set();
     const opts = [];
@@ -45,14 +142,19 @@ function AcademicStaff() {
   const deptStats = useMemo(() => getFacultyDepts(facultyKey), [facultyKey]);
 
   const tableRows = useMemo(() => {
-    return getFacultyPersonnel(applied.facultyKey).filter((p) => {
-      const titleOk = !applied.title || p.title === applied.title;
-      const deptOk =
-        !applied.dept || normalizeTr(p.dept) === normalizeTr(applied.dept);
-      const serviceOk = matchesServiceRange(p.years, applied.service);
-      return titleOk && deptOk && serviceOk;
+    return staffList.filter((p) => {
+      // Fakülte kontrolü (Eğer 'tumu' seçiliyse hepsi geçer)
+      // (Kendi sistemindeki facultyKey yapısına göre burayı uyarlayabilirsin, şu anlık isim üzerinden eşleştiriyoruz)
+      const facultyOk = applied.facultyKey === 'tumu' || p.facultyName?.toLowerCase().includes(applied.facultyKey.toLowerCase());
+      
+      const titleOk = !applied.title || p.academicTitle === applied.title;
+      const deptOk = !applied.dept || p.departmentName === applied.dept;
+      // Not: serviceOk (hizmet yılı filtresi) geçici olarak devre dışı, çünkü API "12 yıl" olarak string dönüyor,
+      // ileride parse edilip kullanılabilir.
+      
+      return facultyOk && titleOk && deptOk;
     });
-  }, [applied]);
+  }, [applied, staffList]);
 
   const handleFacultyChange = useCallback((e) => {
     const next = e.target.value;
@@ -85,16 +187,11 @@ function AcademicStaff() {
     });
   }, []);
 
-  const openProfile = useCallback((id, fac) => {
-    const list = facultyData[fac]?.personnel;
-    const person = list?.find((item) => item.id === id);
-    if (person) setSelectedPerson({ ...person, facultyKey: fac });
-  }, []);
 
   return (
     <div className="academic-staff">
       <section className="kpi-grid">
-        {academicStaffKpis.map((kpi) => (
+        {dynamicKpis.map((kpi) => (
           <div className="kpi-card" key={kpi.id}>
             <div className="kpi-header">
               <span className="kpi-title">{kpi.title}</span>
@@ -112,14 +209,14 @@ function AcademicStaff() {
         ))}
       </section>
 
-      <section className="charts-row grid-2">
-        <AcademicTitleChart />
-        <AcademicFacultyChart />
+     <section className="charts-row grid-2">
+        <AcademicTitleChart data={chartDataTitle} />
+        <AcademicFacultyChart data={chartDataFaculty} />
       </section>
 
       <section className="charts-row grid-2">
-        <AcademicGenderChart />
-        <AcademicTrendChart />
+        <AcademicGenderChart data={chartDataGender} />
+        <AcademicTrendChart data={chartDataTrend} />
       </section>
 
       <section className="section-card">
@@ -245,33 +342,33 @@ function AcademicStaff() {
                   </td>
                 </tr>
               ) : (
-                tableRows.map((p) => (
-                  <tr key={`${p.facultyKey}-${p.id}`}>
+                tableRows.map((p, index) => (
+                  <tr key={p.academicStaffId || index}>
                     <td>
                       <div className="person-cell">
                         <img
-                          src={p.avatar}
-                          alt={p.name}
+                          src={p.profilePhoto || "https://via.placeholder.com/40"}
+                          alt={p.fullName}
                           className="person-avatar"
                         />
                         <div>
-                          <span className="person-name">{p.name}</span>
+                          <span className="person-name">{p.fullName}</span>
                           <span className="person-email">{p.email}</span>
                         </div>
                       </div>
                     </td>
                     <td>
-                      <span className={`title-badge ${p.titleClass}`}>
-                        {p.title}
+                      <span className="title-badge title-prof">
+                        {p.academicTitle}
                       </span>
                     </td>
-                    <td>{p.dept}</td>
-                    <td>{p.years}</td>
+                    <td>{p.departmentName}</td>
+                    <td>{p.serviceDuration}</td>
                     <td>
                       <button
                         type="button"
                         className="btn-view-profile"
-                        onClick={() => openProfile(p.id, p.facultyKey)}
+                        onClick={() => setSelectedPerson(p)}
                       >
                         <i className="fa-solid fa-eye" aria-hidden="true" />{' '}
                         Profili Gör
