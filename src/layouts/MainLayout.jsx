@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import Sidebar from '../components/layout/Sidebar';
 import Navbar from '../components/layout/Navbar';
 import SimpleHeader from '../components/headers/SimpleHeader';
+import { PageHeaderActionsProvider } from '../context/PageHeaderActionsContext';
 import './MainLayout.css';
 
 /**
@@ -15,25 +16,27 @@ function MainLayout() {
   const toggleSidebar = () => setIsSidebarOpen((open) => !open);
 
   return (
-    <div className="portal main-layout app-layout">
-      <div
-        className={`main-layout__overlay${isSidebarOpen ? ' main-layout__overlay--visible' : ''}`}
-        onClick={closeSidebar}
-        aria-hidden={!isSidebarOpen}
-      />
+    <PageHeaderActionsProvider>
+      <div className="portal main-layout app-layout">
+        <div
+          className={`main-layout__overlay${isSidebarOpen ? ' main-layout__overlay--visible' : ''}`}
+          onClick={closeSidebar}
+          aria-hidden={!isSidebarOpen}
+        />
 
-      <Sidebar isOpen={isSidebarOpen} onClose={closeSidebar} />
+        <Sidebar isOpen={isSidebarOpen} onClose={closeSidebar} />
 
-      <div className="main main-content">
-        <Navbar onMenuToggle={toggleSidebar} />
+        <div className="main main-content">
+          <Navbar onMenuToggle={toggleSidebar} />
 
-        <SimpleHeader />
+          <SimpleHeader />
 
-        <main className="content page-content main-layout__content page-shell mt--6">
-          <Outlet />
-        </main>
+          <main className="content page-content main-layout__content page-shell mt--6">
+            <Outlet />
+          </main>
+        </div>
       </div>
-    </div>
+    </PageHeaderActionsProvider>
   );
 }
 

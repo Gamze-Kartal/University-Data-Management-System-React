@@ -352,17 +352,35 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
   transition: var(--transition);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  width: 100%;
+  color: inherit;
+  appearance: none;
+  -webkit-appearance: none;
 }
 
 .academic-staff .dept-stat-card:hover {
   border-color: var(--accent-indigo);
 }
 
+.academic-staff .dept-stat-card.is-active {
+  border-color: var(--accent-indigo);
+  background: var(--primary-soft, rgba(94, 114, 228, 0.12));
+  box-shadow: 0 0 0 1px var(--accent-indigo);
+}
+
 .academic-staff .dept-stat-card .name {
   font-size: 13px;
   font-weight: 600;
   color: var(--text-muted);
+}
+
+.academic-staff .dept-stat-card.is-active .name {
+  color: var(--text-main);
 }
 
 .academic-staff .dept-stat-card .count {

@@ -16,6 +16,7 @@ function MonthlySummary({ title, subtitle, items }) {
             <i className="fa-solid fa-calendar-minus" aria-hidden="true" />
             {title}
           </h2>
+
           {subtitle ? (
             <p className="monthly-summary__subtitle">{subtitle}</p>
           ) : null}
@@ -23,13 +24,16 @@ function MonthlySummary({ title, subtitle, items }) {
 
         <div className="monthly-summary__grid">
           {items.map((item) => (
-            <div key={item.id} className="monthly-summary__item">
+            <div key={item.label} className="monthly-summary__item">
               <div
-                className={`monthly-summary__icon ${TONE_CLASS[item.tone] ?? TONE_CLASS.blue}`}
+                className={`monthly-summary__icon ${
+                  TONE_CLASS[item.tone] ?? TONE_CLASS.blue
+                }`}
                 aria-hidden="true"
               >
                 <i className={item.icon} />
               </div>
+
               <div className="monthly-summary__details">
                 <span className="monthly-summary__count">{item.value}</span>
                 <span className="monthly-summary__label">{item.label}</span>

@@ -1,13 +1,15 @@
 import { Link, useLocation } from 'react-router-dom';
 import { getPageMetaByPath } from '../../routes/routeConfig';
+import { usePageHeaderActions } from '../../context/PageHeaderActionsContext';
 import './SimpleHeader.css';
 
 /**
  * Soft UI sayfa başlığı — UI_RULES SimpleHeader.
- * MainLayout içinde merkezileştirilir; name/parentName props veya routeConfig meta.
+ * Sağ üstte sayfa aksiyonları (ör. yıl dropdown) gösterilebilir.
  */
 function SimpleHeader({ name, parentName, description }) {
   const { pathname } = useLocation();
+  const { actions } = usePageHeaderActions();
   const pageMeta = getPageMetaByPath(pathname);
 
   if (pageMeta?.showPageChrome === false) {
@@ -67,6 +69,10 @@ function SimpleHeader({ name, parentName, description }) {
                 <p className="simple-header__subtitle text-white mb-0">{subtitle}</p>
               ) : null}
             </div>
+
+            {actions ? (
+              <div className="simple-header__actions">{actions}</div>
+            ) : null}
           </div>
         </div>
       </div>

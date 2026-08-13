@@ -9,31 +9,28 @@ import {
 } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
 import ChartCard from './ChartCard';
-import { facultyStudentsChartData } from '../../data/dashboardData';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
 
 const TEXT_COLOR = '#525f7f';
 const GRID_COLOR = 'rgba(136, 152, 170, 0.25)';
 
-function FacultyStudentsChart() {
-  const { title, subtitle, labels, values, colors } = facultyStudentsChartData;
-
+function FacultyStudentsChart({ dataItems = [] }) {
   const data = useMemo(
     () => ({
-      labels,
+      labels: dataItems.map((item) => item.facultyName),
       datasets: [
         {
           label: 'Öğrenci Sayısı',
-          data: values,
-          backgroundColor: colors,
+          data: dataItems.map((item) => item.studentCount),
+          backgroundColor: ['#5e72e4', '#11cdef', '#2dce89', '#fb6340', '#f5365c'],
           borderRadius: 8,
           borderSkipped: false,
           barThickness: 28,
         },
       ],
     }),
-    [labels, values, colors]
+    [dataItems],
   );
 
   const options = useMemo(
@@ -64,6 +61,7 @@ function FacultyStudentsChart() {
           },
         },
         y: {
+          beginAtZero: true,
           grid: { color: GRID_COLOR },
           ticks: {
             color: TEXT_COLOR,
@@ -73,13 +71,13 @@ function FacultyStudentsChart() {
         },
       },
     }),
-    []
+    [],
   );
 
   return (
     <ChartCard
-      title={title}
-      subtitle={subtitle}
+      title="Fakültelere Göre Öğrenci Dağılımı"
+      subtitle="Fakülte bazında toplam öğrenci sayıları"
       icon="fa-solid fa-chart-column"
     >
       <div className="chart-card__canvas--bar">

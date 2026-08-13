@@ -1,50 +1,87 @@
 import { useMemo } from 'react';
-import { sinifData } from '../../data/studentClassData';
 
 function fmt(n) {
-  return n === 0 ? '—' : Number(n).toLocaleString('tr-TR');
+  return Number(n) === 0 ? '—' : Number(n).toLocaleString('tr-TR');
 }
 
-function cellGroup(e, k) {
-  return { e, k, t: e + k };
+function emptyGroup() {
+  return { e: 0, k: 0, t: 0 };
 }
 
-function ClassStudentTable() {
-  const { rows, sums } = useMemo(() => {
-    const totals = { b1e: 0, b1k: 0, b2e: 0, b2k: 0, uze: 0, uzk: 0 };
-    const mapped = sinifData.map((row) => {
-      totals.b1e += row.b1[0];
-      totals.b1k += row.b1[1];
-      totals.b2e += row.b2[0];
-      totals.b2k += row.b2[1];
-      totals.uze += row.uz[0];
-      totals.uzk += row.uz[1];
-      const te = row.b1[0] + row.b2[0] + row.uz[0];
-      const tk = row.b1[1] + row.b2[1] + row.uz[1];
-      return {
-        name: row.name,
-        b1: cellGroup(row.b1[0], row.b1[1]),
-        b2: cellGroup(row.b2[0], row.b2[1]),
-        uz: cellGroup(row.uz[0], row.uz[1]),
-        tot: cellGroup(te, tk),
+function ClassStudentTable({ tableData = [] }) {
+  const rows = useMemo(() => {
+    const byClass = new Map();
+
+    tableData.forEach((item) => {
+      if (!byClass.has(item.className)) {
+        byClass.set(item.className, {
+          name: item.className,
+          b1: emptyGroup(),
+          b2: emptyGroup(),
+          uz: emptyGroup(),
+        });
+      }
+
+      const row = byClass.get(item.className);
+      const group = {
+        e: item.maleStudentCount ?? 0,
+        k: item.femaleStudentCount ?? 0,
+        t: item.totalStudentCount ?? 0,
       };
-    });
-    return { rows: mapped, sums: totals };
-  }, []);
 
-  const foot = {
-    b1: cellGroup(sums.b1e, sums.b1k),
-    b2: cellGroup(sums.b2e, sums.b2k),
-    uz: cellGroup(sums.uze, sums.uzk),
-    tot: cellGroup(
-      sums.b1e + sums.b2e + sums.uze,
-      sums.b1k + sums.b2k + sums.uzk,
-    ),
-  };
+      const educationType = String(item.educationTypeName ?? '').toLocaleLowerCase('tr-TR');
+
+      if (
+        educationType.includes('normal') ||
+        educationType.includes('birinci')
+      ) {
+        row.b1 = group;
+      } else if (educationType.includes('ikinci')) {
+        row.b2 = group;
+      } else if (
+        educationType.includes('uzaktan') ||
+        educationType.includes('uzak')
+      ) {
+        row.uz = group;
+      }
+    });
+
+    return [...byClass.values()].map((row) => ({
+      ...row,
+      tot: {
+        e: row.b1.e + row.b2.e + row.uz.e,
+        k: row.b1.k + row.b2.k + row.uz.k,
+        t: row.b1.t + row.b2.t + row.uz.t,
+      },
+    }));
+  }, [tableData]);
+
+  const foot = useMemo(
+    () =>
+      rows.reduce(
+        (acc, row) => {
+          ['b1', 'b2', 'uz', 'tot'].forEach((key) => {
+            acc[key].e += row[key].e;
+            acc[key].k += row[key].k;
+            acc[key].t += row[key].t;
+          });
+
+          return acc;
+        },
+        {
+          b1: emptyGroup(),
+          b2: emptyGroup(),
+          uz: emptyGroup(),
+          tot: emptyGroup(),
+        },
+      ),
+    [rows],
+  );
 
   return (
     <div className="prog-table-wrap card">
       <div className="prog-table-title">Sınıf Bazında Öğrenci Sayıları</div>
+
       <div className="prog-table-scroll">
         <table className="prog-table">
           <thead>
@@ -72,26 +109,38 @@ function ClassStudentTable() {
               <th className="col-total">T</th>
             </tr>
           </thead>
+
           <tbody>
-            {rows.map((row) => (
-              <tr key={row.name}>
-                <td>{row.name}</td>
-                <GroupCells g={row.b1} />
-                <GroupCells g={row.b2} />
-                <GroupCells g={row.uz} />
-                <GroupCells g={row.tot} />
+            {rows.length === 0 ? (
+              <tr>
+                <td colSpan={13} style={{ textAlign: 'center', padding: 24 }}>
+                  Kayıt bulunamadı.
+                </td>
               </tr>
-            ))}
+            ) : (
+              rows.map((row) => (
+                <tr key={row.name}>
+                  <td>{row.name}</td>
+                  <GroupCells g={row.b1} />
+                  <GroupCells g={row.b2} />
+                  <GroupCells g={row.uz} />
+                  <GroupCells g={row.tot} />
+                </tr>
+              ))
+            )}
           </tbody>
-          <tfoot>
-            <tr>
-              <td>Genel Toplam</td>
-              <GroupCells g={foot.b1} />
-              <GroupCells g={foot.b2} />
-              <GroupCells g={foot.uz} />
-              <GroupCells g={foot.tot} />
-            </tr>
-          </tfoot>
+
+          {rows.length > 0 ? (
+            <tfoot>
+              <tr>
+                <td>Genel Toplam</td>
+                <GroupCells g={foot.b1} />
+                <GroupCells g={foot.b2} />
+                <GroupCells g={foot.uz} />
+                <GroupCells g={foot.tot} />
+              </tr>
+            </tfoot>
+          ) : null}
         </table>
       </div>
     </div>

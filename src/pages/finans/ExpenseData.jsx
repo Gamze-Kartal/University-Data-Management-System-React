@@ -1,4 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  getExpenseSummary,
+  getExpenseMonthly,
+  getExpenseItems,
+  exportExpense,
+  getExpenseDistribution,
+  getBudgetSummary,
+} from '../../config/finansGiderler';
 import {
   ArcElement,
   BarElement,
@@ -10,13 +18,10 @@ import {
 } from 'chart.js';
 import { Bar, Doughnut } from 'react-chartjs-2';
 import {
-  AYLAR_KISA,
-  buildExportRows,
   EXPENSE_YEARS,
   fmt,
   getExpenseKpis,
   getSummaryCards,
-  getTableRows,
   getYearData,
 } from '../../data/expenseData';
 import '@fortawesome/fontawesome-free/css/all.min.css';
@@ -42,26 +47,115 @@ const GRID_COLOR = 'rgba(0, 0, 0, 0.06)';
  * Gider Verileri — kaynak: gider.html + gider.js
  */
 function ExpenseData() {
-  const [selectedYear, setSelectedYear] = useState(2026);
+  const [selectedYear, setSelectedYear] = useState(2025);
+  const [monthlyData, setMonthlyData] = useState([]);
+
+  useEffect(() => {
+    getExpenseMonthly(selectedYear)
+      .then((data) => {
+        setMonthlyData(data);
+      })
+      .catch((error) => {
+        console.error('Aylık gider verileri alınamadı:', error);
+      });
+  }, [selectedYear]);
+
+  const [expenseItems, setExpenseItems] = useState([]);
+
+  useEffect(() => {
+    getExpenseItems()
+      .then((data) => {
+        setExpenseItems(data);
+      })
+      .catch((error) => {
+        console.error('Gider kalemleri alınamadı:', error);
+      });
+  }, []);
+
+  const [expenseDistribution, setExpenseDistribution] = useState({
+    remainingAllocationRatio: 0,
+    expenseRatio: 0,
+    remainingAllocation: 0,
+    totalExpense: 0,
+  });
+
+  useEffect(() => {
+    getExpenseDistribution(selectedYear)
+      .then((data) => {
+        setExpenseDistribution(data);
+      })
+      .catch((error) => {
+        console.error('Gider dağılım verileri alınamadı:', error);
+      });
+  }, [selectedYear]);
+
+  const [expenseSummary, setExpenseSummary] = useState({
+    totalAllocation: 0,
+    selectedYear: 2025,
+    expenseRatio: 0,
+    remainingAllocation: 0,
+    totalExpense: 0,
+  });
+
+  useEffect(() => {
+  getExpenseSummary()
+    .then((data) => {
+      setExpenseSummary(data);
+      setSelectedYear(data.selectedYear);
+    })
+    .catch((error) => {
+      console.error('Gider özeti alınamadı:', error);
+    });
+}, []);
+
+const [budgetSummary, setBudgetSummary] = useState({
+  totalAllocationAmount: 0,
+  remainingAllocationRatio: 0,
+  totalExpenseRatio: 0,
+  remainingAllocationAmount: 0,
+  totalExpenseAmount: 0,
+  totalAllocationRatio: 0,
+});
+
+useEffect(() => {
+  getBudgetSummary(selectedYear)
+    .then((data) => {
+      setBudgetSummary(data);
+    })
+    .catch((error) => {
+      console.error('Bütçe özeti alınamadı:', error);
+    });
+}, [selectedYear]);
 
   const yearData = useMemo(() => getYearData(selectedYear), [selectedYear]);
-  const kpis = useMemo(() => getExpenseKpis(yearData), [yearData]);
+
+  const kpis = {
+    odenek: expenseSummary.totalAllocation,
+    harcama: expenseSummary.totalExpense,
+    kalan: expenseSummary.remainingAllocation,
+    oran: expenseSummary.expenseRatio,
+  };
   const summaryCards = useMemo(() => getSummaryCards(yearData), [yearData]);
-  const tableRows = useMemo(() => getTableRows(yearData), [yearData]);
 
   const pieChartData = useMemo(
     () => ({
       labels: ['Harcama', 'Kalan Ödenek'],
       datasets: [
         {
-          data: [kpis.harcama, kpis.kalan],
+          data: [
+            expenseDistribution.expenseRatio,
+            expenseDistribution.remainingAllocationRatio,
+          ],
           backgroundColor: ['#f59e0b', '#10b981'],
           borderWidth: 0,
           hoverOffset: 6,
         },
       ],
     }),
-    [kpis.harcama, kpis.kalan],
+    [
+      expenseDistribution.expenseRatio,
+      expenseDistribution.remainingAllocationRatio,
+    ],
   );
 
   const pieChartOptions = useMemo(
@@ -77,7 +171,7 @@ function ExpenseData() {
         tooltip: {
           callbacks: {
             label(ctx) {
-              return ` ${ctx.label}: ${fmt(ctx.raw)}`;
+              return ` ${ctx.label}: %${ctx.raw}`;
             },
           },
         },
@@ -87,20 +181,20 @@ function ExpenseData() {
   );
 
   const barChartData = useMemo(
-    () => ({
-      labels: AYLAR_KISA,
-      datasets: [
-        {
-          label: 'Harcama',
-          data: yearData.monthly,
-          backgroundColor: 'rgba(245,158,11,0.75)',
-          borderRadius: 6,
-          borderSkipped: false,
-        },
-      ],
-    }),
-    [yearData.monthly],
-  );
+  () => ({
+    labels: monthlyData.map((item) => item.month),
+    datasets: [
+      {
+        label: 'Harcama',
+        data: monthlyData.map((item) => item.monthlyExpense),
+        backgroundColor: 'rgba(245,158,11,0.75)',
+        borderRadius: 6,
+        borderSkipped: false,
+      },
+    ],
+  }),
+  [monthlyData],
+);
 
   const barChartOptions = useMemo(
     () => ({
@@ -129,18 +223,25 @@ function ExpenseData() {
     setSelectedYear(Number(e.target.value));
   }
 
-  function handleExport() {
-    const rows = buildExportRows(yearData);
-    const bom = '\uFEFF';
-    const csv = rows.map((row) => row.map((cell) => `"${cell}"`).join(',')).join('\n');
-    const blob = new Blob([bom + csv], { type: 'text/csv;charset=utf-8;' });
+  async function handleExport() {
+  try {
+    const blob = await exportExpense(selectedYear);
+
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
+
     link.href = url;
-    link.download = `gider-verileri-${selectedYear}.csv`;
+    link.download = `gider-verileri-${selectedYear}.xlsx`;
+
+    document.body.appendChild(link);
     link.click();
+    link.remove();
+
     URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error('Gider Excel dosyası alınamadı:', error);
   }
+}
 
   return (
     <div className="finance-module expense-module">
@@ -305,15 +406,27 @@ function ExpenseData() {
               </tr>
             </thead>
             <tbody>
-              {tableRows.map((row) => (
-                <tr key={row.ad}>
+              {expenseItems.map((item) => (
+                <tr key={item.itemName}>
                   <td>
-                    <strong>{row.ad}</strong>
+                    <strong>{item.itemName}</strong>
                   </td>
-                  <td className="num">{fmt(row.odenek)}</td>
-                  <td className="num">{fmt(row.harcama)}</td>
-                  <td className="num">{fmt(row.kalan)}</td>
-                  <td className="num">%{row.oran}</td>
+
+                  <td className="num">
+                    {fmt(item.allocation)}
+                  </td>
+
+                  <td className="num">
+                    {fmt(item.expense)}
+                  </td>
+
+                  <td className="num">
+                    {fmt(item.remaining)}
+                  </td>
+
+                  <td className="num">
+                    %{item.ratio}
+                  </td>
                 </tr>
               ))}
             </tbody>

@@ -10,6 +10,7 @@ import {
   Tooltip,
 } from 'chart.js';
 import { Bar, Doughnut } from 'react-chartjs-2';
+import HeaderYearSelect from '../../components/headers/HeaderYearSelect';
 import {
   AYLAR_KISA,
   CATEGORY_COLORS,
@@ -233,9 +234,9 @@ const typeCards = useMemo(() => {
     [],
   );
 
-  const handleYearChange = (event) => {
+  const handleYearChange = useCallback((event) => {
     setSelectedYear(Number(event.target.value));
-  };
+  }, []);
 
 const handleExport = () => {
     financeApi.exportToExcel(selectedYear);
@@ -251,20 +252,11 @@ const handleExport = () => {
 
   return (
     <div className="finance-module income-module">
-      <div className="page-header-section page-header-section--actions">
-        <select
-          className="form-control year-select"
-          aria-label="Yıl seç"
-          value={selectedYear}
-          onChange={handleYearChange}
-        >
-          {INCOME_YEARS.map((year) => (
-            <option key={year} value={year}>
-              {year}
-            </option>
-          ))}
-        </select>
-      </div>
+      <HeaderYearSelect
+        value={selectedYear}
+        options={INCOME_YEARS}
+        onChange={handleYearChange}
+      />
 
       <section className="kpi-grid" aria-label="Gelir özetleri">
         <div className="kpi-card">

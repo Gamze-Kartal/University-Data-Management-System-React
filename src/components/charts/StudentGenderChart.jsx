@@ -1,27 +1,30 @@
 import { useMemo } from 'react';
 import { ArcElement, Chart as ChartJS, Legend, Tooltip } from 'chart.js';
 import { Doughnut } from 'react-chartjs-2';
-import { genderDistributionChart } from '../../data/studentOverviewData';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 ChartJS.defaults.color = '#6b7280';
 ChartJS.defaults.font.family = 'Helvetica, Arial, sans-serif';
 
-function StudentGenderChart() {
-  const { title, subtitle, labels, values, colors } = genderDistributionChart;
+function StudentGenderChart({ genderData = [] }) {
+  const femaleRow = genderData.find((item) => item.gender === 'Kadın');
+  const maleRow = genderData.find((item) => item.gender === 'Erkek');
+
+  const female = femaleRow?.femaleStudentCount ?? 0;
+  const male = maleRow?.maleStudentCount ?? 0;
 
   const data = useMemo(
     () => ({
-      labels,
+      labels: ['Kadın', 'Erkek'],
       datasets: [
         {
-          data: values,
-          backgroundColor: colors,
+          data: [female, male],
+          backgroundColor: ['#7c72e8', '#3b82f6'],
           borderWidth: 0,
         },
       ],
     }),
-    [labels, values, colors]
+    [female, male],
   );
 
   const options = useMemo(
@@ -36,17 +39,18 @@ function StudentGenderChart() {
         },
       },
     }),
-    []
+    [],
   );
 
   return (
     <article className="card">
       <header className="card-head">
         <div>
-          <h2>{title}</h2>
-          <p>{subtitle}</p>
+          <h2>Cinsiyet Dağılımı</h2>
+          <p>Aktif öğrenci kırılımı</p>
         </div>
       </header>
+
       <div className="chart-box chart-box--sm">
         <Doughnut data={data} options={options} />
       </div>

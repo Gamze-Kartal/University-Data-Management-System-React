@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArcElement,
   BarElement,
@@ -9,19 +9,13 @@ import {
   Tooltip,
 } from 'chart.js';
 import { Bar, Doughnut } from 'react-chartjs-2';
+import HeaderYearSelect from '../../components/headers/HeaderYearSelect';
 import {
-  AYLAR_KISA,
   EVENT_YEARS,
   TUR_COLORS,
-  countBy,
-  filterEvents,
   formatDate,
-  getEventKpis,
-  getEventTypeCards,
-  getEvents,
-  getFilterOptions,
-  getMonthlyCounts,
 } from '../../data/eventsData';
+import { getEventDashboard } from '../../services/eventApi';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import '../../styles/student-widgets.css';
 import './Events.css';
@@ -45,40 +39,97 @@ const GRID_COLOR = 'rgba(0, 0, 0, 0.06)';
  * Etkinlik Verileri — kaynak: etkinlik.html + etkinlik.js
  */
 function Events() {
-  const [selectedYear, setSelectedYear] = useState(2026);
+  const [selectedYear, setSelectedYear] = useState(2025);
+  const [dashboardData, setDashboardData] = useState(null);
   const [filterTur, setFilterTur] = useState('');
   const [filterYer, setFilterYer] = useState('');
   const [draftFilterTur, setDraftFilterTur] = useState('');
   const [draftFilterYer, setDraftFilterYer] = useState('');
 
-  const events = useMemo(() => getEvents(selectedYear), [selectedYear]);
-  const kpis = useMemo(() => getEventKpis(events), [events]);
-  const typeCards = useMemo(() => getEventTypeCards(events), [events]);
-  const filterOptions = useMemo(() => getFilterOptions(events), [events]);
+  useEffect(() => {
+    const fetchEventDashboard = async () => {
+      try {
+        const data = await getEventDashboard();
+        setDashboardData(data);
+        console.log('Etkinlik dashboard API cevabı:', data);
+      } catch (error) {
+        console.error('Etkinlik API hatası:', error);
+      }
+    };
+
+    fetchEventDashboard();
+  }, []);
+
+  const kpis = useMemo(
+    () => ({
+      toplam: dashboardData?.totalEventCount ?? 0,
+      turSayisi: dashboardData?.eventTypeCount ?? 0,
+      yerSayisi: dashboardData?.eventPlaceCount ?? 0,
+      katilimci: dashboardData?.totalParticipantCount ?? 0,
+    }),
+    [dashboardData],
+  );
+
+  const events = useMemo(
+    () =>
+      (dashboardData?.eventList ?? []).map((item) => ({
+        ad: item.eventName,
+        tur: item.type,
+        yer: item.place,
+        tarih: item.date,
+      })),
+    [dashboardData],
+  );
+
+  const typeCards = useMemo(
+    () =>
+      (dashboardData?.eventTypeDetails ?? []).map((item) => ({
+        tur: item.typeName,
+        n: item.eventCount,
+        pct: item.ratio,
+        color: TUR_COLORS[item.typeName] || '#6366f1',
+      })),
+    [dashboardData],
+  );
+
+  const filterOptions = useMemo(
+    () => ({
+      turler: [...new Set(events.map((item) => item.tur))],
+      yerler: [...new Set(events.map((item) => item.yer))],
+    }),
+    [events],
+  );
 
   const filteredList = useMemo(
     () =>
-      filterEvents(events, filterTur, filterYer)
+      events
+        .filter(
+          (item) =>
+            (!filterTur || item.tur === filterTur) &&
+            (!filterYer || item.yer === filterYer),
+        )
         .slice()
         .sort((a, b) => a.tarih.localeCompare(b.tarih)),
     [events, filterTur, filterYer],
   );
 
   const turChartData = useMemo(() => {
-    const byTur = countBy(events, 'tur');
-    const labels = Object.keys(byTur);
+    const distribution = dashboardData?.eventTypeDistribution ?? [];
+
     return {
-      labels,
+      labels: distribution.map((item) => item.typeName),
       datasets: [
         {
-          data: labels.map((l) => byTur[l]),
-          backgroundColor: labels.map((l) => TUR_COLORS[l] || '#6366f1'),
+          data: distribution.map((item) => item.ratio),
+          backgroundColor: distribution.map(
+            (item) => TUR_COLORS[item.typeName] || '#6366f1',
+          ),
           borderWidth: 0,
           hoverOffset: 6,
         },
       ],
     };
-  }, [events]);
+  }, [dashboardData]);
 
   const turChartOptions = useMemo(
     () => ({
@@ -96,21 +147,21 @@ function Events() {
   );
 
   const yerChartData = useMemo(() => {
-    const byYer = countBy(events, 'yer');
-    const labels = Object.keys(byYer);
+    const distribution = dashboardData?.eventPlaceDistribution ?? [];
+
     return {
-      labels,
+      labels: distribution.map((item) => item.placeName),
       datasets: [
         {
           label: 'Etkinlik sayısı',
-          data: labels.map((l) => byYer[l]),
+          data: distribution.map((item) => item.eventCount),
           backgroundColor: 'rgba(6,182,212,0.75)',
           borderRadius: 8,
           borderSkipped: false,
         },
       ],
     };
-  }, [events]);
+  }, [dashboardData]);
 
   const yerChartOptions = useMemo(
     () => ({
@@ -138,20 +189,21 @@ function Events() {
   );
 
   const aylikChartData = useMemo(() => {
-    const counts = getMonthlyCounts(events);
+    const distribution = dashboardData?.eventDistributionByMonth ?? [];
+
     return {
-      labels: AYLAR_KISA,
+      labels: distribution.map((item) => item.month),
       datasets: [
         {
           label: 'Etkinlik',
-          data: counts,
+          data: distribution.map((item) => item.eventCount),
           backgroundColor: 'rgba(99,102,241,0.75)',
           borderRadius: 8,
           borderSkipped: false,
         },
       ],
     };
-  }, [events]);
+  }, [dashboardData]);
 
   const aylikChartOptions = useMemo(
     () => ({
@@ -173,13 +225,13 @@ function Events() {
     [],
   );
 
-  function handleYearChange(e) {
+  const handleYearChange = useCallback((e) => {
     setSelectedYear(Number(e.target.value));
     setFilterTur('');
     setFilterYer('');
     setDraftFilterTur('');
     setDraftFilterYer('');
-  }
+  }, []);
 
   function applyFilter() {
     setFilterTur(draftFilterTur);
@@ -194,10 +246,10 @@ function Events() {
   }
 
   function handleExport() {
-    const list = filterEvents(events, filterTur, filterYer);
+    const list = filteredList;
     const rows = [
-      ['Etkinlik Adı', 'Tür', 'Yer', 'Tarih', 'Katılımcı'],
-      ...list.map((e) => [e.ad, e.tur, e.yer, formatDate(e.tarih), e.katilimci]),
+      ['Etkinlik Adı', 'Tür', 'Yer', 'Tarih'],
+      ...list.map((e) => [e.ad, e.tur, e.yer, formatDate(e.tarih)]),
     ];
     const bom = '\uFEFF';
     const csv = rows.map((row) => row.map((cell) => `"${cell}"`).join(',')).join('\n');
@@ -212,20 +264,11 @@ function Events() {
 
   return (
     <div className="events-module">
-      <div className="page-header-section page-header-section--actions">
-        <select
-          className="form-control year-select"
-          aria-label="Yıl seç"
-          value={selectedYear}
-          onChange={handleYearChange}
-        >
-          {EVENT_YEARS.map((year) => (
-            <option key={year} value={year}>
-              {year}
-            </option>
-          ))}
-        </select>
-      </div>
+      <HeaderYearSelect
+        value={selectedYear}
+        options={EVENT_YEARS}
+        onChange={handleYearChange}
+      />
 
       <section className="kpi-grid" aria-label="Etkinlik özetleri">
         <div className="kpi-card">
@@ -430,14 +473,13 @@ function Events() {
                 <th>Tür</th>
                 <th>Yer</th>
                 <th>Tarih</th>
-                <th className="num">Katılımcı</th>
               </tr>
             </thead>
             <tbody>
               {!filteredList.length ? (
                 <tr>
                   <td
-                    colSpan={5}
+                    colSpan={4}
                     style={{
                       textAlign: 'center',
                       padding: '28px',
@@ -465,9 +507,6 @@ function Events() {
                       </td>
                       <td>{event.yer}</td>
                       <td>{formatDate(event.tarih)}</td>
-                      <td className="num">
-                        {event.katilimci.toLocaleString('tr-TR')}
-                      </td>
                     </tr>
                   );
                 })

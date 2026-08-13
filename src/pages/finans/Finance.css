@@ -10,11 +10,16 @@
 
 .finance-module .page-header-section--actions {
   justify-content: flex-end;
+  width: 100%;
 }
 
-.finance-module .year-select {
-  min-width: 120px;
-  align-self: center;
+.finance-module .year-select,
+.finance-module select.form-control.year-select {
+  width: auto;
+  min-width: 7.5rem;
+  max-width: 9rem;
+  margin-left: auto;
+  flex: 0 0 auto;
 }
 
 .finance-module .finans-charts-row {

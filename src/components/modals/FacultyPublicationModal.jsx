@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { fmt, rowTotal } from '../../data/academicPublicationsData';
+import { fmt } from '../../data/academicPublicationsData';
 import { useModalBodyLock } from '../../hooks/useModalBodyLock';
 
 function FacultyPublicationModal({ faculty, onClose }) {
@@ -48,7 +48,10 @@ function FacultyPublicationModal({ faculty, onClose }) {
           Bölüm bazında makale, kitap, bildiri, proje, araştırma ve toplam
         </p>
 
-        <div className="pub-table-wrap table-wrapper" style={{ marginTop: 24, maxHeight: 400 }}>
+        <div
+          className="pub-table-wrap table-wrapper"
+          style={{ marginTop: 24, maxHeight: 400 }}
+        >
           <table className="pub-table" style={{ width: '100%' }}>
             <thead>
               <tr>
@@ -61,18 +64,27 @@ function FacultyPublicationModal({ faculty, onClose }) {
                 <th>Toplam</th>
               </tr>
             </thead>
+
             <tbody>
-              {faculty.depts.map((d) => (
-                <tr key={d.name}>
-                  <td>{d.name}</td>
-                  <td>{fmt(d.makale)}</td>
-                  <td>{fmt(d.kitap)}</td>
-                  <td>{fmt(d.bildiri)}</td>
-                  <td>{fmt(d.proje)}</td>
-                  <td>{fmt(d.arastirma)}</td>
-                  <td className="total">{fmt(rowTotal(d))}</td>
+              {(faculty.depts ?? []).length === 0 ? (
+                <tr>
+                  <td colSpan={7} style={{ textAlign: 'center', padding: 24 }}>
+                    Bölüm kaydı bulunamadı.
+                  </td>
                 </tr>
-              ))}
+              ) : (
+                faculty.depts.map((department) => (
+                  <tr key={department.name}>
+                    <td>{department.name}</td>
+                    <td>{fmt(department.makale)}</td>
+                    <td>{fmt(department.kitap)}</td>
+                    <td>{fmt(department.bildiri)}</td>
+                    <td>{fmt(department.proje)}</td>
+                    <td>{fmt(department.arastirma)}</td>
+                    <td className="total">{fmt(department.total)}</td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

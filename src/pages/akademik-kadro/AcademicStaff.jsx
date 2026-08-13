@@ -312,12 +312,21 @@ function AcademicStaff() {
         </div>
 
         <div className="dept-stat-grid">
-          {deptStats.map((d) => (
-            <div className="dept-stat-card" key={`${d.facultyKey}-${d.name}`}>
-              <span className="name">{d.name}</span>
-              <span className="count">{d.count}</span>
-            </div>
-          ))}
+          {deptStats.map((d) => {
+            const isActive = normalizeTr(applied.dept) === normalizeTr(d.name);
+            return (
+              <button
+                type="button"
+                className={`dept-stat-card${isActive ? ' is-active' : ''}`}
+                key={`${d.facultyKey}-${d.name}`}
+                onClick={() => handleDeptCardClick(d.name, d.facultyKey)}
+                aria-pressed={isActive}
+              >
+                <span className="name">{d.name}</span>
+                <span className="count">{d.count}</span>
+              </button>
+            );
+          })}
         </div>
 
         <div

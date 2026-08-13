@@ -1,31 +1,27 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArcElement,
   BarElement,
   CategoryScale,
   Chart as ChartJS,
-  Filler,
   Legend,
   LinearScale,
-  LineElement,
-  PointElement,
   Tooltip,
 } from 'chart.js';
-import { Bar, Line, Pie } from 'react-chartjs-2';
+import { Bar, Pie } from 'react-chartjs-2';
 import FacultyDetailModal from '../../components/modals/FacultyDetailModal';
 import {
-  ACTIVE_RESEARCH_PROJECTS,
   FACULTY_CARD_ACCENTS,
   FACULTY_CHART_COLORS,
-  computeKpis,
-  faculties,
   fmt,
-  getTopDepartments,
   pct,
   rateClass,
   shortFacultyLabel,
-  successTrend,
 } from '../../data/facultiesDepartmentsData';
+import {
+  getFacultiesOverview,
+  getFacultyDetails,
+} from '../../services/facultyApi';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import './FacultiesDepartments.css';
 
@@ -34,9 +30,6 @@ ChartJS.register(
   LinearScale,
   BarElement,
   ArcElement,
-  PointElement,
-  LineElement,
-  Filler,
   Tooltip,
   Legend,
 );
@@ -45,13 +38,44 @@ const TEXT_COLOR = '#475569';
 const GRID_COLOR = 'rgba(0, 0, 0, 0.06)';
 
 function FacultiesDepartments() {
+  const [overview, setOverview] = useState(null);
   const [selectedFaculty, setSelectedFaculty] = useState(null);
 
-  const kpis = useMemo(() => computeKpis(faculties), []);
-  const topDepartments = useMemo(() => getTopDepartments(12, faculties), []);
+  useEffect(() => {
+    const fetchOverview = async () => {
+      try {
+        const data = await getFacultiesOverview();
+        setOverview(data);
+        console.log('Fakülteler overview API cevabı:', data);
+      } catch (error) {
+        console.error('Fakülteler overview API hatası:', error);
+      }
+    };
+
+    fetchOverview();
+  }, []);
+
+  const generalStatistics = overview?.generalStatistics ?? {};
+  const facultyCards = overview?.facultyCards ?? [];
+  const facultyList = overview?.facultyList ?? [];
+  const facultyStudentDistribution = overview?.facultyStudentDistribution ?? [];
+  const academicStaffDistribution = overview?.academicStaffDistribution ?? [];
+  const topDepartments = overview?.mostPopularDepartments ?? [];
+
+  const avgDepts =
+    generalStatistics.totalFacultyCount
+      ? (
+          (generalStatistics.totalDepartmentCount ?? 0) /
+          generalStatistics.totalFacultyCount
+        ).toFixed(1)
+      : '0';
+
   const chartLabels = useMemo(
-    () => faculties.map((f) => shortFacultyLabel(f.name)),
-    [],
+    () =>
+      facultyStudentDistribution.map((item) =>
+        shortFacultyLabel(item.facultyName),
+      ),
+    [facultyStudentDistribution],
   );
 
   const studentBarData = useMemo(
@@ -60,7 +84,7 @@ function FacultiesDepartments() {
       datasets: [
         {
           label: 'Öğrenci Sayısı',
-          data: faculties.map((f) => f.students),
+          data: facultyStudentDistribution.map((item) => item.studentCount),
           backgroundColor: FACULTY_CHART_COLORS,
           borderRadius: 8,
           borderSkipped: false,
@@ -68,7 +92,7 @@ function FacultiesDepartments() {
         },
       ],
     }),
-    [chartLabels],
+    [chartLabels, facultyStudentDistribution],
   );
 
   const studentBarOptions = useMemo(
@@ -103,17 +127,21 @@ function FacultiesDepartments() {
 
   const academicPieData = useMemo(
     () => ({
-      labels: chartLabels,
+      labels: academicStaffDistribution.map((item) =>
+        shortFacultyLabel(item.facultyName),
+      ),
       datasets: [
         {
-          data: faculties.map((f) => f.academics),
+          data: academicStaffDistribution.map(
+            (item) => item.academicStaffCount,
+          ),
           backgroundColor: FACULTY_CHART_COLORS,
           borderWidth: 3,
           borderColor: '#ffffff',
         },
       ],
     }),
-    [chartLabels],
+    [academicStaffDistribution],
   );
 
   const academicPieOptions = useMemo(
@@ -146,11 +174,11 @@ function FacultiesDepartments() {
 
   const deptBarData = useMemo(
     () => ({
-      labels: topDepartments.map((d) => d.name),
+      labels: topDepartments.map((item) => item.departmentName),
       datasets: [
         {
           label: 'Öğrenci Sayısı',
-          data: topDepartments.map((d) => d.students),
+          data: topDepartments.map((item) => item.studentCount),
           backgroundColor: '#6366f1',
           borderRadius: 6,
           borderSkipped: false,
@@ -189,104 +217,36 @@ function FacultiesDepartments() {
     [],
   );
 
-  const successLineData = useMemo(
-    () => ({
-      labels: successTrend.years,
-      datasets: [
-        {
-          label: 'Mezun Sayısı',
-          data: successTrend.graduates,
-          borderColor: '#6366f1',
-          backgroundColor: 'rgba(99, 102, 241, 0.1)',
-          tension: 0.35,
-          pointRadius: 5,
-          borderWidth: 2.5,
-          yAxisID: 'y',
-        },
-        {
-          label: 'Ortalama GANO',
-          data: successTrend.avgGpa,
-          borderColor: '#10b981',
-          backgroundColor: 'rgba(16, 185, 129, 0.1)',
-          tension: 0.35,
-          pointRadius: 5,
-          borderWidth: 2.5,
-          yAxisID: 'y1',
-        },
-        {
-          label: 'Akademisyen Artışı',
-          data: successTrend.academics,
-          borderColor: '#f59e0b',
-          backgroundColor: 'rgba(245, 158, 11, 0.1)',
-          tension: 0.35,
-          pointRadius: 5,
-          borderWidth: 2.5,
-          yAxisID: 'y',
-        },
-      ],
-    }),
-    [],
-  );
+  const handleFacultyDetail = async (faculty) => {
+    try {
+      const data = await getFacultyDetails(faculty.facultyId);
 
-  const successLineOptions = useMemo(
-    () => ({
-      responsive: true,
-      maintainAspectRatio: false,
-      interaction: { mode: 'index', intersect: false },
-      plugins: {
-        legend: {
-          position: 'bottom',
-          labels: { color: TEXT_COLOR, usePointStyle: true, padding: 18 },
-        },
-        tooltip: {
-          callbacks: {
-            label: (ctx) => {
-              if (ctx.dataset.label === 'Ortalama GANO') {
-                return ` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}`;
-              }
-              return ` ${ctx.dataset.label}: ${fmt(ctx.parsed.y)}`;
-            },
-          },
-        },
-      },
-      scales: {
-        x: {
-          grid: { color: GRID_COLOR },
-          ticks: { color: TEXT_COLOR },
-        },
-        y: {
-          type: 'linear',
-          position: 'left',
-          grid: { color: GRID_COLOR },
-          ticks: { color: TEXT_COLOR },
-          title: {
-            display: true,
-            text: 'Sayı',
-            color: TEXT_COLOR,
-            font: { size: 11 },
-          },
-        },
-        y1: {
-          type: 'linear',
-          position: 'right',
-          min: 2.8,
-          max: 3.4,
-          grid: { drawOnChartArea: false },
-          ticks: {
-            color: '#10b981',
-            callback: (v) => Number(v).toFixed(2),
-          },
-          title: {
-            display: true,
-            text: 'GANO',
-            color: '#10b981',
-            font: { size: 11 },
-          },
-        },
-      },
-    }),
-    [],
-  );
+      setSelectedFaculty({
+        facultyId: faculty.facultyId,
+        name: data.facultyInfo?.facultyName ?? faculty.facultyName,
+        dean: data.facultyInfo?.deanName ?? '',
+        deptCount: data.facultyInfo?.totalDepartmentCount ?? 0,
+        academics: data.facultyInfo?.totalAcademicStaffCount ?? 0,
+        students: data.facultyInfo?.totalStudentCount ?? 0,
+        graduates: data.facultyInfo?.graduateCount ?? 0,
+        occupancy: data.facultyInfo?.occupancyRate ?? 0,
+        successRate: data.facultyInfo?.successRate ?? 0,
+        departments: (data.departmentList ?? []).map((department) => ({
+          name: department.departmentName,
+          academics: department.academicStaffCount,
+          students: department.studentCount,
+          graduates: department.graduateCount,
+          gpa: department.gpaAverage,
+          occupancy: department.occupancyRate,
+          courses: department.courseCount,
+        })),
+      });
+
+      console.log('Fakülte detay API cevabı:', data);
+    } catch (error) {
+      console.error('Fakülte detay API hatası:', error);
+    }
+  };
 
   return (
     <div className="fac-module">
@@ -299,7 +259,9 @@ function FacultiesDepartments() {
             </div>
           </div>
           <div className="kpi-body">
-            <h3 className="kpi-value">{kpis.totalFaculties}</h3>
+            <h3 className="kpi-value">
+              {generalStatistics.totalFacultyCount ?? 0}
+            </h3>
             <div className="kpi-subtext">
               <span>Aktif akademik birim</span>
             </div>
@@ -314,9 +276,11 @@ function FacultiesDepartments() {
             </div>
           </div>
           <div className="kpi-body">
-            <h3 className="kpi-value">{kpis.totalDepts}</h3>
+            <h3 className="kpi-value">
+              {generalStatistics.totalDepartmentCount ?? 0}
+            </h3>
             <div className="kpi-subtext">
-              <span>{kpis.avgDepts}</span> bölüm/fakülte
+              <span>{avgDepts}</span> bölüm/fakülte
             </div>
           </div>
         </div>
@@ -329,7 +293,9 @@ function FacultiesDepartments() {
             </div>
           </div>
           <div className="kpi-body">
-            <h3 className="kpi-value">{fmt(kpis.totalAcademics)}</h3>
+            <h3 className="kpi-value">
+              {fmt(generalStatistics.totalAcademicStaffCount ?? 0)}
+            </h3>
             <div className="kpi-trend trend-up">
               <i className="fa-solid fa-arrow-trend-up" />
               <span>Toplam akademik kadro</span>
@@ -345,7 +311,9 @@ function FacultiesDepartments() {
             </div>
           </div>
           <div className="kpi-body">
-            <h3 className="kpi-value">{fmt(kpis.totalStudents)}</h3>
+            <h3 className="kpi-value">
+              {fmt(generalStatistics.totalStudentCount ?? 0)}
+            </h3>
             <div className="kpi-subtext">
               <span>Fakültelerde kayıtlı</span>
             </div>
@@ -360,9 +328,13 @@ function FacultiesDepartments() {
             </div>
           </div>
           <div className="kpi-body">
-            <h3 className="kpi-value">{kpis.largestName}</h3>
+            <h3 className="kpi-value">
+              {generalStatistics.largestFacultyName ?? '—'}
+            </h3>
             <div className="kpi-subtext">
-              <span>{fmt(kpis.largestStudents)} öğrenci</span>
+              <span>
+                {fmt(generalStatistics.largestFacultyStudentCount ?? 0)} öğrenci
+              </span>
             </div>
           </div>
         </div>
@@ -375,7 +347,9 @@ function FacultiesDepartments() {
             </div>
           </div>
           <div className="kpi-body">
-            <h3 className="kpi-value">{ACTIVE_RESEARCH_PROJECTS}</h3>
+            <h3 className="kpi-value">
+              {generalStatistics.activeResearchProjectCount ?? 0}
+            </h3>
             <div className="kpi-subtext">
               <span>Aktif projeler</span>
             </div>
@@ -392,54 +366,59 @@ function FacultiesDepartments() {
             <p>Tüm fakültelerin özet bilgileri ve durumları</p>
           </div>
         </div>
+
         <div className="faculty-cards-grid">
-          {faculties.map((f, i) => {
-            const accent = FACULTY_CARD_ACCENTS[i % FACULTY_CARD_ACCENTS.length];
+          {facultyCards.map((faculty, index) => {
+            const accent =
+              FACULTY_CARD_ACCENTS[index % FACULTY_CARD_ACCENTS.length];
+
             return (
               <article
                 className="fac-card"
-                key={f.id}
+                key={`${faculty.facultyName}-${index}`}
                 style={{ '--fac-accent': accent }}
               >
                 <h4>
-                  <i className="fa-solid fa-building-columns" /> {f.name}
+                  <i className="fa-solid fa-building-columns" />{' '}
+                  {faculty.facultyName}
                 </h4>
+
                 <ul className="fac-card-list">
                   <li>
                     <span className="fac-card-meta">
                       <i className="fa-solid fa-user-tie" /> Dekan
                     </span>
-                    <strong>{f.dean}</strong>
+                    <strong>{faculty.deanName}</strong>
                   </li>
                   <li>
                     <span className="fac-card-meta">
                       <i className="fa-solid fa-diagram-project" /> Bölüm Sayısı
                     </span>
-                    <strong>{f.deptCount}</strong>
+                    <strong>{faculty.departmentCount}</strong>
                   </li>
                   <li>
                     <span className="fac-card-meta">
                       <i className="fa-solid fa-chalkboard-user" /> Akademisyen
                     </span>
-                    <strong>{fmt(f.academics)}</strong>
+                    <strong>{fmt(faculty.academicStaffCount)}</strong>
                   </li>
                   <li>
                     <span className="fac-card-meta">
                       <i className="fa-solid fa-user-graduate" /> Öğrenci
                     </span>
-                    <strong>{fmt(f.students)}</strong>
+                    <strong>{fmt(faculty.studentCount)}</strong>
                   </li>
                   <li>
                     <span className="fac-card-meta">
                       <i className="fa-solid fa-flask" /> Araştırma Projesi
                     </span>
-                    <strong>{f.researchProjects}</strong>
+                    <strong>{faculty.researchProjectCount}</strong>
                   </li>
                   <li>
                     <span className="fac-card-meta">
                       <i className="fa-solid fa-book" /> Yayın Sayısı
                     </span>
-                    <strong>{fmt(f.publications)}</strong>
+                    <strong>{fmt(faculty.publicationCount)}</strong>
                   </li>
                 </ul>
               </article>
@@ -488,30 +467,11 @@ function FacultiesDepartments() {
                 <i className="fa-solid fa-chart-bar icon-title" /> En Popüler
                 Bölümler
               </h3>
-              <p>Öğrenci sayısına göre ilk 12 bölüm</p>
+              <p>Öğrenci sayısına göre öne çıkan bölümler</p>
             </div>
           </div>
           <div className="chart-container main-bar-container">
             <Bar data={deptBarData} options={deptBarOptions} />
-          </div>
-        </div>
-      </section>
-
-      <section className="charts-row single-row">
-        <div className="chart-card">
-          <div className="chart-header">
-            <div>
-              <h3>
-                <i className="fa-solid fa-chart-line icon-title" /> Başarı
-                Trendleri
-              </h3>
-              <p>
-                Yıllara göre mezun sayısı, ortalama GANO ve akademisyen artışı
-              </p>
-            </div>
-          </div>
-          <div className="chart-container main-bar-container">
-            <Line data={successLineData} options={successLineOptions} />
           </div>
         </div>
       </section>
@@ -527,6 +487,7 @@ function FacultiesDepartments() {
               <p>Tüm fakültelerin detaylı istatistikleri</p>
             </div>
           </div>
+
           <div className="table-responsive">
             <table className="faculty-table">
               <thead>
@@ -541,26 +502,35 @@ function FacultiesDepartments() {
                   <th>İşlem</th>
                 </tr>
               </thead>
+
               <tbody>
-                {faculties.map((f) => (
-                  <tr key={f.id}>
-                    <td>{f.name}</td>
-                    <td>{f.deptCount}</td>
-                    <td>{fmt(f.academics)}</td>
-                    <td>{fmt(f.students)}</td>
-                    <td>{fmt(f.graduates)}</td>
+                {facultyList.map((faculty) => (
+                  <tr key={faculty.facultyId}>
+                    <td>{faculty.facultyName}</td>
+                    <td>{faculty.departmentCount}</td>
+                    <td>{fmt(faculty.academicStaffCount)}</td>
+                    <td>{fmt(faculty.studentCount)}</td>
+                    <td>{fmt(faculty.graduateCount)}</td>
                     <td>
                       <span
-                        className={`fac-rate ${rateClass(f.occupancy, 90, 80)}`}
+                        className={`fac-rate ${rateClass(
+                          faculty.occupancyRate,
+                          90,
+                          80,
+                        )}`}
                       >
-                        {pct(f.occupancy)}
+                        {pct(faculty.occupancyRate)}
                       </span>
                     </td>
                     <td>
                       <span
-                        className={`fac-rate ${rateClass(f.successRate, 85, 75)}`}
+                        className={`fac-rate ${rateClass(
+                          faculty.successRate,
+                          85,
+                          75,
+                        )}`}
                       >
-                        {pct(f.successRate)}
+                        {pct(faculty.successRate)}
                       </span>
                     </td>
                     <td>
@@ -568,7 +538,7 @@ function FacultiesDepartments() {
                         type="button"
                         className="pub-view-btn"
                         title="Fakülte detayını gör"
-                        onClick={() => setSelectedFaculty(f)}
+                        onClick={() => handleFacultyDetail(faculty)}
                       >
                         <i className="fa-solid fa-eye" /> Detay
                       </button>
